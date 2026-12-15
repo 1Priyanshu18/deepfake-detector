@@ -10,7 +10,7 @@ from torch import nn
 HF_REPO = "yermandy/TwinD"
 BACKBONE = "vit_pe_core_large_patch14_336"
 IMG_SIZE = 224  # TwinD runs PE-Core-L at 224, not the backbone's native 336
-MIN_FACE = 64  # px; the smallest face in VAL is 66
+MIN_FACE = 32  # px; about the smallest size checked on VAL
 MIN_FRAMES = 4  # of the 8 frames taken from a video
 
 

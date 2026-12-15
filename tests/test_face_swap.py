@@ -20,7 +20,7 @@ def test_video_score_is_the_most_suspicious_person(monkeypatch):
 def test_small_or_briefly_seen_faces_do_not_count():
     clear, brief = [0.2] * 4, [0.9] * 3
     assert np.isclose(face_swap.combine_people([200, 200], [clear, brief]), 0.2)
-    assert np.isclose(face_swap.combine_people([200, 63], [clear, [0.9] * 4]), 0.2)
+    assert np.isclose(face_swap.combine_people([200, 31], [clear, [0.9] * 4]), 0.2)
     assert face_swap.combine_people([200], [brief]) is None
     assert np.isclose(face_swap.combine_people([200], [[0.9]], min_frames=1), 0.9)
 
