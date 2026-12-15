@@ -1,0 +1,54 @@
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from deepfake_detector import data
+
+MANIFESTS = sorted((Path(__file__).parent.parent / "manifests").glob("*.csv"))
+
+
+def labels(*reals):
+    out = {}
+    for real in reals:
+        out[f"{real}.mp4"] = {"label": "REAL"}
+        for i in range(5):
+            out[f"{real}_fake{i}.mp4"] = {"label": "FAKE", "original": f"{real}.mp4"}
+    return out
+
+
+def test_each_real_gets_one_of_its_own_fakes():
+    parts = {0: labels("a", "b"), 1: labels("c")}
+    rows = data.build_dfdc(parts, {"VAL": [1], "TEST": [0]}, seed=0)
+    assert Counter((r["split"], r["label"]) for r in rows) == {
+        ("VAL", "real"): 1,
+        ("VAL", "fake"): 1,
+        ("TEST", "real"): 2,
+        ("TEST", "fake"): 2,
+    }
+    for row in rows:
+        assert Path(row["path"]).name.startswith(row["group"].removesuffix(".mp4"))
+    assert rows == data.build_dfdc(parts, {"VAL": [1], "TEST": [0]}, seed=0)
+
+
+def test_leak_is_caught():
+    rows = [
+        {"path": "a.mp4", "label": "real", "group": "a.mp4", "split": "VAL"},
+        {"path": "a_fake.mp4", "label": "fake", "group": "a.mp4", "split": "TEST"},
+    ]
+    with pytest.raises(AssertionError, match="more than one split"):
+        data.check_manifest(rows)
+
+
+def test_frozen_manifest_is_not_overwritten(tmp_path):
+    path = tmp_path / "m.csv"
+    data.write_manifest(path, [])
+    with pytest.raises(FileExistsError):
+        data.write_manifest(path, [])
+
+
+@pytest.mark.parametrize("path", MANIFESTS, ids=lambda p: p.stem)
+def test_committed_manifest_has_no_leaks(path):
+    rows = data.read_manifest(path)
+    assert {r["label"] for r in rows} == {"real", "fake"}
+    data.check_manifest(rows)

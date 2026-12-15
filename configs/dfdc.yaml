@@ -1,0 +1,6 @@
+seed: 0
+labels: data/dfdc  # part_00/metadata.json ... part_09/metadata.json
+manifest: manifests/dfdc.csv
+parts:
+  VAL: [1, 3, 5, 7, 9]
+  TEST: [0, 2, 4, 6, 8]
