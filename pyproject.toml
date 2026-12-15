@@ -8,7 +8,9 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "huggingface-hub>=2.7.0",
     "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
     "pyyaml>=6.0.4",
 ]
 
@@ -20,12 +22,25 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+    "scikit-image>=0.26.0",
+    "torch>=2.10",
+    "torchvision>=0.25",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
+extend-exclude = ["src/deepfake_detector/scrfd.py"]  # vendored from yermandy/TwinD
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
@@ -34,3 +49,5 @@ select = ["E", "F", "W", "I", "B", "UP"]
 testpaths = ["tests"]
 addopts = "-q"
 markers = ["gpu: needs a CUDA GPU (skipped in CI)"]
+# TwinD ships SCRFD as TorchScript, which newer torch marks as deprecated
+filterwarnings = ["ignore:`torch.jit.load` is deprecated:FutureWarning"]
