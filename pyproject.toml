@@ -1,0 +1,36 @@
+[project]
+name = "deepfake-detector"
+version = "0.1.0"
+description = "Detect manipulated images and videos: face swaps, AI images, lip-sync and AI video."
+readme = "README.md"
+authors = [
+    { name = "1Priyanshu18", email = "priyanshu_k1@ce.iitr.ac.in" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+    "pyyaml>=6.0.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["gpu: needs a CUDA GPU (skipped in CI)"]

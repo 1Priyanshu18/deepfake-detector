@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+wheels/
+
+# Data, media, checkpoints: never committed
+data/
+runs/
+wandb/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.zip
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Secrets
+kaggle.json
+.env
+.aws-sam/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+
+# local working notes (kept out of the public repo)
+CLAUDE.md
+BLUEPRINT.md
+PROJECT_OVERVIEW.md
+FEATURE_TRACKER.md
+DEVELOPMENT_LOG.md
+.claude/
