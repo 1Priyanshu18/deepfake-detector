@@ -52,3 +52,10 @@ def test_committed_manifest_has_no_leaks(path):
     rows = data.read_manifest(path)
     assert {r["label"] for r in rows} == {"real", "fake"}
     data.check_manifest(rows)
+
+
+def test_short_run_keeps_whole_pairs_from_across_the_list():
+    rows = [{"group": g, "label": label} for g in range(100) for label in ("real", "fake")]
+    picked = data.spread_groups(rows, 4)
+    assert [r["group"] for r in picked] == [0, 0, 25, 25, 50, 50, 75, 75]
+    assert data.spread_groups(rows, 500) == rows

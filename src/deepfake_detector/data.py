@@ -48,3 +48,11 @@ def write_manifest(path, rows):
 def read_manifest(path):
     with open(path, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
+
+
+def spread_groups(rows, count):
+    """Rows of `count` groups taken evenly from the whole list, for short test runs."""
+    groups = list(dict.fromkeys(row["group"] for row in rows))
+    step = max(1, len(groups) / count)
+    keep = {groups[int(i * step)] for i in range(min(count, len(groups)))}
+    return [row for row in rows if row["group"] in keep]
