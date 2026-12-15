@@ -9,7 +9,8 @@
   "enable_internet": true,
   "machine_shape": "NvidiaTeslaT4",
   "dataset_sources": [
-    "pranay22077/dfdc-10"
+    "pranay22077/dfdc-10",
+    "priyanshub1801/twind-weights"
   ],
   "competition_sources": [],
   "kernel_sources": []
