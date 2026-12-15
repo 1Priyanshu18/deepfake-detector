@@ -10,6 +10,8 @@ from torch import nn
 HF_REPO = "yermandy/TwinD"
 BACKBONE = "vit_pe_core_large_patch14_336"
 IMG_SIZE = 224  # TwinD runs PE-Core-L at 224, not the backbone's native 336
+MIN_FACE = 64  # px; the smallest face in VAL is 66
+MIN_FRAMES = 4  # of the 8 frames taken from a video
 
 
 class TwinD(nn.Module):
@@ -52,8 +54,17 @@ def score_crops(model, crops, batch_size=32):
     return np.concatenate(scores) if scores else np.zeros(0)
 
 
-def score_people(model, people):
-    """Frame scores per person; a video is as fake as its most suspicious person."""
+def combine_people(face_sizes, per_person, min_frames=MIN_FRAMES):
+    """A file is as fake as its most suspicious person. None if nobody is seen well enough."""
+    usable = [
+        float(np.mean(scores))
+        for size, scores in zip(face_sizes, per_person, strict=True)
+        if size >= MIN_FACE and len(scores) >= min_frames
+    ]
+    return max(usable, default=None)
+
+
+def score_people(model, people, min_frames=MIN_FRAMES):
+    """File score, and the frame scores of every person. Use min_frames=1 for a photo."""
     per_person = [score_crops(model, person.crops) for person in people]
-    video_score = max((float(s.mean()) for s in per_person), default=None)
-    return video_score, per_person
+    return combine_people([p.face_size for p in people], per_person, min_frames), per_person

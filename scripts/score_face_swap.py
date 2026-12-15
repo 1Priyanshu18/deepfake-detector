@@ -52,7 +52,7 @@ def load(row):
         return None, str(e)
 
 
-labels, scores, skipped = [], [], 0
+labels, scores = [], []
 start = time.perf_counter()
 out.parent.mkdir(parents=True, exist_ok=True)
 with ThreadPoolExecutor(args.workers) as pool, open(out, "a", encoding="utf-8", newline="") as f:
@@ -61,16 +61,15 @@ with ThreadPoolExecutor(args.workers) as pool, open(out, "a", encoding="utf-8", 
         writer.writeheader()
     for i, (row, (media, status)) in enumerate(zip(rows, pool.map(load, rows), strict=True), 1):
         video = {"path": row["path"], "label": row["label"], "status": status}
-        video_score = None
         if media:
             video["height"] = media.height
-            video_score, per_person = score_people(model, media.people)
-        if video_score is None:
-            skipped += 1
+        if media is None or not media.people:
             writer.writerow(video | ({"status": "no face"} if media else {}))
         else:
-            labels.append(row["label"] == "fake")
-            scores.append(video_score)
+            video_score, per_person = score_people(model, media.people)
+            if video_score is not None:
+                labels.append(row["label"] == "fake")
+                scores.append(video_score)
             for person, person_scores in zip(media.people, per_person, strict=True):
                 face = {"person": person.id, "face_size": round(person.face_size, 1)}
                 for t, score in zip(person.times, person_scores, strict=True):
@@ -80,6 +79,6 @@ with ThreadPoolExecutor(args.workers) as pool, open(out, "a", encoding="utf-8", 
             rate = (time.perf_counter() - start) / i
             print(f"{i}/{len(rows)} videos, {rate:.2f} s per video", flush=True)
 
-print(f"{len(scores)} videos scored, {skipped} without a usable face")
+print(f"{len(scores)} videos scored, {len(rows) - len(scores)} without a usable face")
 if len(set(labels)) == 2:
     print(f"video AUROC: {100 * roc_auc_score(labels, np.array(scores)):.1f} %")

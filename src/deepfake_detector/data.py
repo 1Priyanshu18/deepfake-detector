@@ -50,6 +50,22 @@ def read_manifest(path):
         return list(csv.DictReader(f))
 
 
+def read_face_scores(path):
+    """Saved frame scores by video: its label, and each person's face size, times and scores."""
+    videos = {}
+    with open(path, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            video = videos.setdefault(row["path"], {"label": row["label"], "people": {}})
+            if row["status"] != "ok":
+                continue
+            person = video["people"].setdefault(
+                row["person"], {"face_size": float(row["face_size"]), "times": [], "scores": []}
+            )
+            person["times"].append(float(row["time"]))
+            person["scores"].append(float(row["score"]))
+    return videos
+
+
 def spread_groups(rows, count):
     """Rows of `count` groups taken evenly from the whole list, for short test runs."""
     groups = list(dict.fromkeys(row["group"] for row in rows))
