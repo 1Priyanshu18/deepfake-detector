@@ -29,3 +29,5 @@ jobs:
 
       - name: Tests
         run: uv run pytest -m "not gpu"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}  # TwinD's weights are gated on Hugging Face
