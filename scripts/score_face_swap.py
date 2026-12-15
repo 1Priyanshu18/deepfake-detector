@@ -5,6 +5,8 @@ Run again with the same --out to continue after a stopped session.
 
 import argparse
 import csv
+import subprocess
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,6 +15,7 @@ import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
 
+from deepfake_detector.damage import damage_video
 from deepfake_detector.data import read_manifest, spread_groups
 from deepfake_detector.face_swap import load_twind, score_people
 from deepfake_detector.media import MediaError, prepare
@@ -26,6 +29,7 @@ parser.add_argument("--root", required=True, help="folder the manifest paths sta
 parser.add_argument("--split", default="VAL", choices=["VAL", "TEST"])
 parser.add_argument("--frames", type=int, default=32)
 parser.add_argument("--pairs", type=int, help="only this many real/fake pairs, for a timing run")
+parser.add_argument("--damage", action="store_true", help="score WhatsApp-style copies")
 parser.add_argument("--workers", type=int, default=4)
 parser.add_argument("--out", required=True)
 args = parser.parse_args()
@@ -46,10 +50,17 @@ model = load_twind(device)
 
 
 def load(row):
-    try:
-        return prepare(Path(args.root) / row["path"], faces, args.frames, video_frames=1), "ok"
-    except MediaError as e:
-        return None, str(e)
+    path = Path(args.root) / row["path"]
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            if args.damage:
+                damage_video(path, Path(folder) / "damaged.mp4")
+                path = Path(folder) / "damaged.mp4"
+            return prepare(path, faces, args.frames, video_frames=1), "ok"
+        except MediaError as e:
+            return None, str(e)
+        except subprocess.CalledProcessError:
+            return None, "ffmpeg could not read the video"
 
 
 labels, scores = [], []
