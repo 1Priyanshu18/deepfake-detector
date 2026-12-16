@@ -11,17 +11,6 @@
       "balanced_accuracy": 0.8153,
       "caught": 0.6672,
       "false_alarms": 0.0366,
-      "calibration_error": 0.05246510767638682,
-      "real": {
-        "manipulated": 0.0366,
-        "unsure": 0.089,
-        "nothing found": 0.8744
-      },
-      "fake": {
-        "manipulated": 0.6672,
-        "unsure": 0.1196,
-        "nothing found": 0.2132
-      },
       "flagged_by_source": {
         "real": {
           "docci": {
@@ -126,17 +115,6 @@
       "balanced_accuracy": 0.6856,
       "caught": 0.4048,
       "false_alarms": 0.0336,
-      "calibration_error": 0.15818055114746093,
-      "real": {
-        "manipulated": 0.0336,
-        "unsure": 0.0708,
-        "nothing found": 0.8956
-      },
-      "fake": {
-        "manipulated": 0.4048,
-        "unsure": 0.163,
-        "nothing found": 0.4322
-      },
       "flagged_by_source": {
         "real": {
           "docci": {
@@ -243,6 +221,17 @@
       "balanced_accuracy": 0.9322,
       "caught": 0.8708,
       "false_alarms": 0.0064,
+      "calibration_error": 0.050584869608655554,
+      "real": {
+        "manipulated": 0.0064,
+        "unsure": 0.063,
+        "nothing found": 0.9306
+      },
+      "fake": {
+        "manipulated": 0.8708,
+        "unsure": 0.0798,
+        "nothing found": 0.0494
+      },
       "flagged_by_source": {
         "real": {
           "docci": {
@@ -347,6 +336,17 @@
       "balanced_accuracy": 0.9296,
       "caught": 0.8686,
       "false_alarms": 0.0094,
+      "calibration_error": 0.05168618884468451,
+      "real": {
+        "manipulated": 0.0094,
+        "unsure": 0.0716,
+        "nothing found": 0.919
+      },
+      "fake": {
+        "manipulated": 0.8686,
+        "unsure": 0.0868,
+        "nothing found": 0.0446
+      },
       "flagged_by_source": {
         "real": {
           "docci": {

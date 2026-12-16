@@ -11,17 +11,6 @@
       "balanced_accuracy": 0.917323649067966,
       "caught": 0.8562300319488818,
       "false_alarms": 0.02158273381294964,
-      "calibration_error": 0.049237249677318407,
-      "real": {
-        "manipulated": 0.02158273381294964,
-        "unsure": 0.09432454036770584,
-        "nothing found": 0.8840927258193445
-      },
-      "fake": {
-        "manipulated": 0.8562300319488818,
-        "unsure": 0.08626198083067092,
-        "nothing found": 0.05750798722044728
-      },
       "flagged_by_source": {
         "real": {
           "facebook": {
@@ -62,17 +51,6 @@
       "balanced_accuracy": 0.8949619856830191,
       "caught": 0.805111821086262,
       "false_alarms": 0.015187849720223821,
-      "calibration_error": 0.05011390078153508,
-      "real": {
-        "manipulated": 0.015187849720223821,
-        "unsure": 0.06155075939248601,
-        "nothing found": 0.9232613908872902
-      },
-      "fake": {
-        "manipulated": 0.805111821086262,
-        "unsure": 0.11581469648562301,
-        "nothing found": 0.07907348242811502
-      },
       "flagged_by_source": {
         "real": {
           "facebook": {
@@ -115,6 +93,17 @@
       "balanced_accuracy": 0.9536584789676246,
       "caught": 0.9464856230031949,
       "false_alarms": 0.03916866506794564,
+      "calibration_error": 0.014293099925088707,
+      "real": {
+        "manipulated": 0.03916866506794564,
+        "unsure": 0.10071942446043165,
+        "nothing found": 0.8601119104716227
+      },
+      "fake": {
+        "manipulated": 0.9464856230031949,
+        "unsure": 0.03194888178913738,
+        "nothing found": 0.02156549520766773
+      },
       "flagged_by_source": {
         "real": {
           "facebook": {
@@ -155,6 +144,17 @@
       "balanced_accuracy": 0.9640463348171303,
       "caught": 0.9560702875399361,
       "false_alarms": 0.027977617905675458,
+      "calibration_error": 0.01352815118685655,
+      "real": {
+        "manipulated": 0.027977617905675458,
+        "unsure": 0.12629896083133493,
+        "nothing found": 0.8457234212629896
+      },
+      "fake": {
+        "manipulated": 0.9560702875399361,
+        "unsure": 0.023961661341853034,
+        "nothing found": 0.019968051118210862
+      },
       "flagged_by_source": {
         "real": {
           "facebook": {

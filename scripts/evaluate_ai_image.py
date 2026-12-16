@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
+from deepfake_detector.ai_image import score_probe
 from deepfake_detector.calibration import (
     apply_platt,
     calibration_error,
@@ -38,10 +39,7 @@ def score(numbers):
     """Each detector's score per image, averaged over its 5 crops."""
     return {
         "dda": {v: numbers[f"{v}_dda"].mean(axis=1) for v in VERSIONS},
-        "probe": {
-            v: (numbers[v].astype(np.float32) @ probe["weights"] + probe["bias"]).mean(axis=1)
-            for v in VERSIONS
-        },
+        "probe": {v: score_probe(probe, numbers[v]) for v in VERSIONS},
     }
 
 
@@ -89,7 +87,7 @@ for name, versions in score(test).items():
         print(f"({100 * low:.1f} to {100 * high:.1f}), caught {100 * caught:.1f} %", end=", ")
         print(f"false alarms {100 * alarms:.1f} %")
 
-        if name == "dda":
+        if name == "probe":
             probs = apply_platt(calibration, 1 / (1 + np.exp(-scores)))
             verdicts = np.array([give_verdict(calibration, p) for p in probs])
             result["calibration_error"] = calibration_error(probs, is_fake)

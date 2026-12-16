@@ -38,3 +38,9 @@ def test_dda_lora_is_folded_into_its_layer():
     expected = weight @ x + up @ (down @ x) / 8
     assert torch.allclose(out["blocks.0.mlp.fc1.weight"] @ x, expected, atol=1e-5)
     assert out["pos_embed"].shape == (1, 1 + 24 * 24, 4)
+
+
+def test_probe_averages_an_images_crops():
+    probe = {"weights": np.array([1.0, -2.0]), "bias": 0.5}
+    numbers = np.array([[[1, 0], [3, 0]], [[0, 1], [0, 1]]], dtype=np.float16)
+    assert ai_image.score_probe(probe, numbers).tolist() == [2.5, -1.5]

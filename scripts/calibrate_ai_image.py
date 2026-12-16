@@ -1,10 +1,11 @@
-"""Fit E2's calibration and cut-offs on DDA's VAL scores, clean and damaged together."""
+"""Fit E2's calibration and cut-offs on the probe's VAL scores, clean and damaged together."""
 
 import json
 
 import numpy as np
 from sklearn.model_selection import GroupKFold
 
+from deepfake_detector.ai_image import score_probe
 from deepfake_detector.calibration import (
     apply_platt,
     calibration_error,
@@ -18,10 +19,11 @@ OUT = "results/ai_image_calibration.json"
 
 rows = {r["path"]: r for r in read_manifest("manifests/openfake.csv")}
 val = np.load("data/openfake_val.npz")
+probe = np.load("data/ai_image_probe.npz")
 images = [rows[path] for path in val["path"]]
 
 # uploads can be originals or forwarded copies, so the fit sees both versions of every image
-logits = np.concatenate([val["clean_dda"].mean(axis=1), val["damaged_dda"].mean(axis=1)])
+logits = np.concatenate([score_probe(probe, val["clean"]), score_probe(probe, val["damaged"])])
 scores = 1 / (1 + np.exp(-logits))
 is_fake = np.array([r["label"] == "fake" for r in images] * 2)
 groups = np.array([r["group"] for r in images] * 2)

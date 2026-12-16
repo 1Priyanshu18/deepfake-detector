@@ -110,3 +110,8 @@ def describe_crops(backbone, crops):
 def score_dda(dda, crops):
     """DDA's raw output for each crop, before the sigmoid; higher means AI-made."""
     return run_model(dda, crops, DDA_NORM)[:, 0]
+
+
+def score_probe(probe, numbers):
+    """The probe's score per image, averaged over its crops; numbers is (images, crops, 1024)."""
+    return (numbers.astype(np.float32) @ probe["weights"] + probe["bias"]).mean(axis=1)

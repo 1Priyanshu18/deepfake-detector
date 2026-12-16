@@ -11,17 +11,6 @@
       "balanced_accuracy": 0.7548333333333334,
       "caught": 0.5606666666666666,
       "false_alarms": 0.051,
-      "calibration_error": 0.06010751931555569,
-      "real": {
-        "manipulated": 0.051,
-        "unsure": 0.13633333333333333,
-        "nothing found": 0.8126666666666666
-      },
-      "fake": {
-        "manipulated": 0.5606666666666666,
-        "unsure": 0.15333333333333332,
-        "nothing found": 0.286
-      },
       "flagged_by_source": {
         "real": {
           "reddit": {
@@ -46,17 +35,6 @@
       "balanced_accuracy": 0.6758333333333334,
       "caught": 0.39266666666666666,
       "false_alarms": 0.041,
-      "calibration_error": 0.14451622473200162,
-      "real": {
-        "manipulated": 0.041,
-        "unsure": 0.09233333333333334,
-        "nothing found": 0.8666666666666667
-      },
-      "fake": {
-        "manipulated": 0.39266666666666666,
-        "unsure": 0.15433333333333332,
-        "nothing found": 0.453
-      },
       "flagged_by_source": {
         "real": {
           "reddit": {
@@ -83,6 +61,17 @@
       "balanced_accuracy": 0.9093333333333333,
       "caught": 0.8363333333333334,
       "false_alarms": 0.017666666666666667,
+      "calibration_error": 0.06309869445580989,
+      "real": {
+        "manipulated": 0.017666666666666667,
+        "unsure": 0.043666666666666666,
+        "nothing found": 0.9386666666666666
+      },
+      "fake": {
+        "manipulated": 0.8363333333333334,
+        "unsure": 0.086,
+        "nothing found": 0.07766666666666666
+      },
       "flagged_by_source": {
         "real": {
           "reddit": {
@@ -107,6 +96,17 @@
       "balanced_accuracy": 0.9116666666666667,
       "caught": 0.8483333333333334,
       "false_alarms": 0.025,
+      "calibration_error": 0.04355730782294024,
+      "real": {
+        "manipulated": 0.025,
+        "unsure": 0.10133333333333333,
+        "nothing found": 0.8736666666666667
+      },
+      "fake": {
+        "manipulated": 0.8483333333333334,
+        "unsure": 0.09033333333333333,
+        "nothing found": 0.06133333333333333
+      },
       "flagged_by_source": {
         "real": {
           "reddit": {
