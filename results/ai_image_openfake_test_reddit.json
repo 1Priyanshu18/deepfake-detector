@@ -1,0 +1,126 @@
+{
+  "images": 6000,
+  "real": 3000,
+  "dda": {
+    "clean": {
+      "auroc": 0.8285146666666666,
+      "auroc_95": [
+        0.8177214227889825,
+        0.8388945502485983
+      ],
+      "balanced_accuracy": 0.7548333333333334,
+      "caught": 0.5606666666666666,
+      "false_alarms": 0.051,
+      "calibration_error": 0.06010751931555569,
+      "real": {
+        "manipulated": 0.051,
+        "unsure": 0.13633333333333333,
+        "nothing found": 0.8126666666666666
+      },
+      "fake": {
+        "manipulated": 0.5606666666666666,
+        "unsure": 0.15333333333333332,
+        "nothing found": 0.286
+      },
+      "flagged_by_source": {
+        "real": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.051
+          }
+        },
+        "fake": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.5606666666666666
+          }
+        }
+      }
+    },
+    "damaged": {
+      "auroc": 0.7739998333333333,
+      "auroc_95": [
+        0.7623212891469028,
+        0.7853517964313845
+      ],
+      "balanced_accuracy": 0.6758333333333334,
+      "caught": 0.39266666666666666,
+      "false_alarms": 0.041,
+      "calibration_error": 0.14451622473200162,
+      "real": {
+        "manipulated": 0.041,
+        "unsure": 0.09233333333333334,
+        "nothing found": 0.8666666666666667
+      },
+      "fake": {
+        "manipulated": 0.39266666666666666,
+        "unsure": 0.15433333333333332,
+        "nothing found": 0.453
+      },
+      "flagged_by_source": {
+        "real": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.041
+          }
+        },
+        "fake": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.39266666666666666
+          }
+        }
+      }
+    }
+  },
+  "probe": {
+    "clean": {
+      "auroc": 0.9778196666666668,
+      "auroc_95": [
+        0.9749423417444354,
+        0.9808836485851951
+      ],
+      "balanced_accuracy": 0.9093333333333333,
+      "caught": 0.8363333333333334,
+      "false_alarms": 0.017666666666666667,
+      "flagged_by_source": {
+        "real": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.017666666666666667
+          }
+        },
+        "fake": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.8363333333333334
+          }
+        }
+      }
+    },
+    "damaged": {
+      "auroc": 0.9704698888888887,
+      "auroc_95": [
+        0.9665652536388668,
+        0.9742364389929343
+      ],
+      "balanced_accuracy": 0.9116666666666667,
+      "caught": 0.8483333333333334,
+      "false_alarms": 0.025,
+      "flagged_by_source": {
+        "real": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.025
+          }
+        },
+        "fake": {
+          "reddit": {
+            "images": 3000,
+            "flagged": 0.8483333333333334
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,446 @@
+{
+  "images": 10000,
+  "real": 5000,
+  "dda": {
+    "clean": {
+      "auroc": 0.9167138400000001,
+      "auroc_95": [
+        0.9112658357199069,
+        0.9220526608828994
+      ],
+      "balanced_accuracy": 0.8153,
+      "caught": 0.6672,
+      "false_alarms": 0.0366,
+      "calibration_error": 0.05246510767638682,
+      "real": {
+        "manipulated": 0.0366,
+        "unsure": 0.089,
+        "nothing found": 0.8744
+      },
+      "fake": {
+        "manipulated": 0.6672,
+        "unsure": 0.1196,
+        "nothing found": 0.2132
+      },
+      "flagged_by_source": {
+        "real": {
+          "docci": {
+            "images": 2500,
+            "flagged": 0.068
+          },
+          "imagenet": {
+            "images": 2500,
+            "flagged": 0.0052
+          }
+        },
+        "fake": {
+          "aurora-20-1-25": {
+            "images": 108,
+            "flagged": 0.9814814814814815
+          },
+          "ernie-image": {
+            "images": 113,
+            "flagged": 0.8849557522123894
+          },
+          "ernie-image-turbo": {
+            "images": 264,
+            "flagged": 0.803030303030303
+          },
+          "flux.2-klein-9b": {
+            "images": 406,
+            "flagged": 0.10591133004926108
+          },
+          "frames-23-1-25": {
+            "images": 98,
+            "flagged": 0.5612244897959183
+          },
+          "gpt-image-1.5": {
+            "images": 406,
+            "flagged": 0.3768472906403941
+          },
+          "gpt-image-2": {
+            "images": 187,
+            "flagged": 0.1925133689839572
+          },
+          "halfmoon-4-4-25": {
+            "images": 68,
+            "flagged": 0.75
+          },
+          "ideogram-2.0": {
+            "images": 103,
+            "flagged": 0.9902912621359223
+          },
+          "illustrious": {
+            "images": 407,
+            "flagged": 0.9852579852579852
+          },
+          "lumina-17-2-25": {
+            "images": 218,
+            "flagged": 0.926605504587156
+          },
+          "midjourney-7": {
+            "images": 406,
+            "flagged": 0.7635467980295566
+          },
+          "nano-banana-pro": {
+            "images": 148,
+            "flagged": 0.8445945945945946
+          },
+          "recraft-v2": {
+            "images": 104,
+            "flagged": 0.8846153846153846
+          },
+          "recraft-v3": {
+            "images": 391,
+            "flagged": 0.5856777493606138
+          },
+          "seedream-v5.0": {
+            "images": 140,
+            "flagged": 0.5
+          },
+          "sora-2": {
+            "images": 213,
+            "flagged": 0.3380281690140845
+          },
+          "veo-3": {
+            "images": 406,
+            "flagged": 0.8054187192118226
+          },
+          "wan-video-2.5": {
+            "images": 407,
+            "flagged": 0.9066339066339066
+          },
+          "z-image-turbo": {
+            "images": 407,
+            "flagged": 0.6904176904176904
+          }
+        }
+      }
+    },
+    "damaged": {
+      "auroc": 0.8255273000000001,
+      "auroc_95": [
+        0.8175455303049709,
+        0.8332932064146259
+      ],
+      "balanced_accuracy": 0.6856,
+      "caught": 0.4048,
+      "false_alarms": 0.0336,
+      "calibration_error": 0.15818055114746093,
+      "real": {
+        "manipulated": 0.0336,
+        "unsure": 0.0708,
+        "nothing found": 0.8956
+      },
+      "fake": {
+        "manipulated": 0.4048,
+        "unsure": 0.163,
+        "nothing found": 0.4322
+      },
+      "flagged_by_source": {
+        "real": {
+          "docci": {
+            "images": 2500,
+            "flagged": 0.0604
+          },
+          "imagenet": {
+            "images": 2500,
+            "flagged": 0.0068
+          }
+        },
+        "fake": {
+          "aurora-20-1-25": {
+            "images": 108,
+            "flagged": 0.8611111111111112
+          },
+          "ernie-image": {
+            "images": 113,
+            "flagged": 0.415929203539823
+          },
+          "ernie-image-turbo": {
+            "images": 264,
+            "flagged": 0.3939393939393939
+          },
+          "flux.2-klein-9b": {
+            "images": 406,
+            "flagged": 0.019704433497536946
+          },
+          "frames-23-1-25": {
+            "images": 98,
+            "flagged": 0.22448979591836735
+          },
+          "gpt-image-1.5": {
+            "images": 406,
+            "flagged": 0.1206896551724138
+          },
+          "gpt-image-2": {
+            "images": 187,
+            "flagged": 0.0374331550802139
+          },
+          "halfmoon-4-4-25": {
+            "images": 68,
+            "flagged": 0.20588235294117646
+          },
+          "ideogram-2.0": {
+            "images": 103,
+            "flagged": 0.7087378640776699
+          },
+          "illustrious": {
+            "images": 407,
+            "flagged": 0.9557739557739557
+          },
+          "lumina-17-2-25": {
+            "images": 218,
+            "flagged": 0.573394495412844
+          },
+          "midjourney-7": {
+            "images": 406,
+            "flagged": 0.16009852216748768
+          },
+          "nano-banana-pro": {
+            "images": 148,
+            "flagged": 0.6283783783783784
+          },
+          "recraft-v2": {
+            "images": 104,
+            "flagged": 0.5769230769230769
+          },
+          "recraft-v3": {
+            "images": 391,
+            "flagged": 0.22250639386189258
+          },
+          "seedream-v5.0": {
+            "images": 140,
+            "flagged": 0.5857142857142857
+          },
+          "sora-2": {
+            "images": 213,
+            "flagged": 0.19248826291079812
+          },
+          "veo-3": {
+            "images": 406,
+            "flagged": 0.5566502463054187
+          },
+          "wan-video-2.5": {
+            "images": 407,
+            "flagged": 0.7616707616707616
+          },
+          "z-image-turbo": {
+            "images": 407,
+            "flagged": 0.31695331695331697
+          }
+        }
+      }
+    }
+  },
+  "probe": {
+    "clean": {
+      "auroc": 0.9861280800000001,
+      "auroc_95": [
+        0.9843274287865078,
+        0.9878976014572272
+      ],
+      "balanced_accuracy": 0.9322,
+      "caught": 0.8708,
+      "false_alarms": 0.0064,
+      "flagged_by_source": {
+        "real": {
+          "docci": {
+            "images": 2500,
+            "flagged": 0.0124
+          },
+          "imagenet": {
+            "images": 2500,
+            "flagged": 0.0004
+          }
+        },
+        "fake": {
+          "aurora-20-1-25": {
+            "images": 108,
+            "flagged": 0.9444444444444444
+          },
+          "ernie-image": {
+            "images": 113,
+            "flagged": 0.9203539823008849
+          },
+          "ernie-image-turbo": {
+            "images": 264,
+            "flagged": 0.9204545454545454
+          },
+          "flux.2-klein-9b": {
+            "images": 406,
+            "flagged": 0.9310344827586207
+          },
+          "frames-23-1-25": {
+            "images": 98,
+            "flagged": 0.8877551020408163
+          },
+          "gpt-image-1.5": {
+            "images": 406,
+            "flagged": 0.9039408866995073
+          },
+          "gpt-image-2": {
+            "images": 187,
+            "flagged": 0.9518716577540107
+          },
+          "halfmoon-4-4-25": {
+            "images": 68,
+            "flagged": 0.8970588235294118
+          },
+          "ideogram-2.0": {
+            "images": 103,
+            "flagged": 0.5145631067961165
+          },
+          "illustrious": {
+            "images": 407,
+            "flagged": 0.9852579852579852
+          },
+          "lumina-17-2-25": {
+            "images": 218,
+            "flagged": 0.9908256880733946
+          },
+          "midjourney-7": {
+            "images": 406,
+            "flagged": 0.8300492610837439
+          },
+          "nano-banana-pro": {
+            "images": 148,
+            "flagged": 0.8986486486486487
+          },
+          "recraft-v2": {
+            "images": 104,
+            "flagged": 0.75
+          },
+          "recraft-v3": {
+            "images": 391,
+            "flagged": 0.45268542199488493
+          },
+          "seedream-v5.0": {
+            "images": 140,
+            "flagged": 0.9428571428571428
+          },
+          "sora-2": {
+            "images": 213,
+            "flagged": 0.812206572769953
+          },
+          "veo-3": {
+            "images": 406,
+            "flagged": 0.896551724137931
+          },
+          "wan-video-2.5": {
+            "images": 407,
+            "flagged": 0.9557739557739557
+          },
+          "z-image-turbo": {
+            "images": 407,
+            "flagged": 0.9361179361179361
+          }
+        }
+      }
+    },
+    "damaged": {
+      "auroc": 0.9872926,
+      "auroc_95": [
+        0.9857058037243133,
+        0.9888602226395508
+      ],
+      "balanced_accuracy": 0.9296,
+      "caught": 0.8686,
+      "false_alarms": 0.0094,
+      "flagged_by_source": {
+        "real": {
+          "docci": {
+            "images": 2500,
+            "flagged": 0.018
+          },
+          "imagenet": {
+            "images": 2500,
+            "flagged": 0.0008
+          }
+        },
+        "fake": {
+          "aurora-20-1-25": {
+            "images": 108,
+            "flagged": 0.8055555555555556
+          },
+          "ernie-image": {
+            "images": 113,
+            "flagged": 0.9469026548672567
+          },
+          "ernie-image-turbo": {
+            "images": 264,
+            "flagged": 0.9166666666666666
+          },
+          "flux.2-klein-9b": {
+            "images": 406,
+            "flagged": 0.8226600985221675
+          },
+          "frames-23-1-25": {
+            "images": 98,
+            "flagged": 0.7142857142857143
+          },
+          "gpt-image-1.5": {
+            "images": 406,
+            "flagged": 0.9187192118226601
+          },
+          "gpt-image-2": {
+            "images": 187,
+            "flagged": 0.9572192513368984
+          },
+          "halfmoon-4-4-25": {
+            "images": 68,
+            "flagged": 0.7352941176470589
+          },
+          "ideogram-2.0": {
+            "images": 103,
+            "flagged": 0.7378640776699029
+          },
+          "illustrious": {
+            "images": 407,
+            "flagged": 0.9975429975429976
+          },
+          "lumina-17-2-25": {
+            "images": 218,
+            "flagged": 0.981651376146789
+          },
+          "midjourney-7": {
+            "images": 406,
+            "flagged": 0.8448275862068966
+          },
+          "nano-banana-pro": {
+            "images": 148,
+            "flagged": 0.9054054054054054
+          },
+          "recraft-v2": {
+            "images": 104,
+            "flagged": 0.8942307692307693
+          },
+          "recraft-v3": {
+            "images": 391,
+            "flagged": 0.6112531969309463
+          },
+          "seedream-v5.0": {
+            "images": 140,
+            "flagged": 0.9642857142857143
+          },
+          "sora-2": {
+            "images": 213,
+            "flagged": 0.7887323943661971
+          },
+          "veo-3": {
+            "images": 406,
+            "flagged": 0.8596059113300493
+          },
+          "wan-video-2.5": {
+            "images": 407,
+            "flagged": 0.9557739557739557
+          },
+          "z-image-turbo": {
+            "images": 407,
+            "flagged": 0.8722358722358723
+          }
+        }
+      }
+    }
+  }
+}
