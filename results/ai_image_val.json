@@ -1,0 +1,85 @@
+{
+  "alpha": 1.0,
+  "probe": {
+    "clean": {
+      "auroc": 0.9955010000000001,
+      "caught": 0.955
+    },
+    "damaged": {
+      "auroc": 0.9935207500000002,
+      "caught": 0.9485
+    }
+  },
+  "dda": {
+    "clean": {
+      "auroc": 0.95997375,
+      "caught": 0.8605
+    },
+    "damaged": {
+      "auroc": 0.9209551250000001,
+      "caught": 0.6865
+    }
+  },
+  "new_photos": {
+    "laion": {
+      "probe": {
+        "clean": {
+          "auroc": 0.7253895,
+          "caught": 0.1125
+        },
+        "damaged": {
+          "auroc": 0.708532,
+          "caught": 0.074
+        },
+        "false_alarms": {
+          "clean": 0.936,
+          "damaged": 0.891
+        }
+      },
+      "dda": {
+        "clean": {
+          "auroc": 0.96304575,
+          "caught": 0.8345
+        },
+        "damaged": {
+          "auroc": 0.9120554999999999,
+          "caught": 0.6485
+        },
+        "false_alarms": {
+          "clean": 0.055,
+          "damaged": 0.069
+        }
+      }
+    },
+    "pexels": {
+      "probe": {
+        "clean": {
+          "auroc": 0.9529810000000001,
+          "caught": 0.804
+        },
+        "damaged": {
+          "auroc": 0.9183165,
+          "caught": 0.726
+        },
+        "false_alarms": {
+          "clean": 0.589,
+          "damaged": 0.722
+        }
+      },
+      "dda": {
+        "clean": {
+          "auroc": 0.9569017500000001,
+          "caught": 0.8865
+        },
+        "damaged": {
+          "auroc": 0.92985475,
+          "caught": 0.739
+        },
+        "false_alarms": {
+          "clean": 0.01,
+          "damaged": 0.008
+        }
+      }
+    }
+  }
+}
