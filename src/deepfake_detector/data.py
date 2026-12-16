@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import random
 
 COLUMNS = ["path", "label", "group", "split"]
@@ -28,6 +29,50 @@ def build_dfdc(labels_by_part, parts_by_split, seed):
     return rows
 
 
+def pick_evenly(rows, count, rng):
+    """`count` rows, one per source in turn, so rare sources are used up before common ones."""
+    by_source = {}
+    for row in rows:
+        by_source.setdefault(row["model"], []).append(row)
+    for source_rows in by_source.values():
+        rng.shuffle(source_rows)
+    picked = []
+    while len(picked) < count:
+        left = [source_rows for source_rows in by_source.values() if source_rows]
+        assert left, f"only {len(picked)} of {count} images available"
+        picked += [source_rows.pop() for source_rows in left]
+    return picked[:count]
+
+
+def build_openfake(labels_by_split, per_label, seed):
+    """Rows for each split, skipping images and prompts an earlier split has already used."""
+    rng = random.Random(seed)
+    rows = []
+    seen_images, used_groups = set(), set()
+    for split, labels in labels_by_split.items():
+        usable = []
+        for info in labels:
+            prompt = (info["prompt"] or "").strip()
+            group = hashlib.sha256((prompt or info["row_id"]).encode()).hexdigest()[:16]
+            if info["image_sha256"] not in seen_images and group not in used_groups:
+                usable.append({**info, "group": group})
+            seen_images.add(info["image_sha256"])
+        for label in ("real", "fake"):
+            mine = [info for info in usable if info["label"] == label]
+            for info in pick_evenly(mine, per_label[split], rng):
+                rows.append(
+                    {
+                        "path": f"{info['file']}/{info['row_id']}",
+                        "label": label,
+                        "group": info["group"],
+                        "split": split,
+                        "source": info["model"],
+                    }
+                )
+        used_groups |= {info["group"] for info in usable}
+    return rows
+
+
 def check_manifest(rows):
     paths = [row["path"] for row in rows]
     assert len(paths) == len(set(paths)), "a file is listed twice"
@@ -37,10 +82,10 @@ def check_manifest(rows):
         assert split == row["split"], f"{row['group']} is in more than one split"
 
 
-def write_manifest(path, rows):
+def write_manifest(path, rows, columns=COLUMNS):
     check_manifest(rows)
     with open(path, "x", encoding="utf-8", newline="") as f:  # "x": never replace a frozen split
-        writer = csv.DictWriter(f, COLUMNS, lineterminator="\n")
+        writer = csv.DictWriter(f, columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

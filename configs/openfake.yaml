@@ -1,0 +1,44 @@
+seed: 0
+manifest: manifests/openfake.csv
+labels: data/openfake_labels  # label columns only, fetched from Hugging Face on the first run
+repo: ComplexDataLab/OpenFake
+revision: d55c35d7425ae688a161c5026000352e0e91d331
+leave_out: [tiny-random-sana]  # a test model with random weights, its images are noise
+
+# The parts are already shuffled, so a few spread across each split are enough.
+# An earlier split wins when an image or prompt is in two of them.
+splits:
+  TEST:
+    per_label: 5000
+    files:
+      - core/test-00000-of-00013.parquet
+      - core/test-00003-of-00013.parquet
+      - core/test-00006-of-00013.parquet
+      - core/test-00009-of-00013.parquet
+      - core/test-00012-of-00013.parquet
+  TEST_REDDIT:
+    per_label: 3000
+    only_type: image  # most of this set is video frames
+    files:
+      - reddit/test-00000-of-00005.parquet
+      - reddit/test-00001-of-00005.parquet
+      - reddit/test-00002-of-00005.parquet
+      - reddit/test-00003-of-00005.parquet
+      - reddit/test-00004-of-00005.parquet
+  VAL:
+    per_label: 2000
+    files:
+      - core/validation-00000-of-00015.parquet
+      - core/validation-00005-of-00015.parquet
+      - core/validation-00010-of-00015.parquet
+  TRAIN:
+    per_label: 10000
+    files:
+      - core/train-00000-of-00032-00000.parquet
+      - core/train-00004-of-00032-00000.parquet
+      - core/train-00008-of-00032-00000.parquet
+      - core/train-00012-of-00032-00000.parquet
+      - core/train-00016-of-00032-00000.parquet
+      - core/train-00020-of-00032-00000.parquet
+      - core/train-00024-of-00032-00000.parquet
+      - core/train-00028-of-00032-00000.parquet

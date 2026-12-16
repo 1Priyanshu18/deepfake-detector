@@ -1,3 +1,4 @@
+import random
 from collections import Counter
 from pathlib import Path
 
@@ -29,6 +30,30 @@ def test_each_real_gets_one_of_its_own_fakes():
     for row in rows:
         assert Path(row["path"]).name.startswith(row["group"].removesuffix(".mp4"))
     assert rows == data.build_dfdc(parts, {"VAL": [1], "TEST": [0]}, seed=0)
+
+
+def test_rare_sources_are_used_up_before_common_ones():
+    rows = [{"model": "common"}] * 100 + [{"model": "rare"}] * 3 + [{"model": "medium"}] * 20
+    picked = data.pick_evenly(rows, 23, random.Random(0))
+    assert Counter(r["model"] for r in picked) == {"common": 10, "medium": 10, "rare": 3}
+
+
+def test_image_or_prompt_from_an_earlier_split_is_skipped():
+    def image(row_id, sha, prompt, label="real"):
+        info = {"file": "f", "row_id": row_id, "image_sha256": sha, "prompt": prompt}
+        return {**info, "label": label, "model": "m"}
+
+    labels = {
+        "TEST": [image("t1", "A", "a cat"), image("t2", "B", "a dog", "fake")],
+        "TRAIN": [
+            image("same image", "A", "other words"),
+            image("same prompt", "C", "a dog"),
+            image("new", "D", None),
+            image("new fake", "E", "a fox", "fake"),
+        ],
+    }
+    rows = data.build_openfake(labels, {"TEST": 1, "TRAIN": 1}, seed=0)
+    assert [r["path"] for r in rows] == ["f/t1", "f/t2", "f/new", "f/new fake"]
 
 
 def test_leak_is_caught():
