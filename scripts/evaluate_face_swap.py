@@ -16,6 +16,9 @@ VERDICTS = ["manipulated", "unsure", "nothing found"]
 parser = argparse.ArgumentParser()
 parser.add_argument("scores")
 parser.add_argument("--manifest", default="manifests/dfdc.csv")
+parser.add_argument(
+    "--by-folder", action="store_true", help="each folder of fakes against all reals (DF26's tools)"
+)
 args = parser.parse_args()
 
 videos = read_face_scores(args.scores)
@@ -51,6 +54,18 @@ results = {
     "real": {v: float(np.mean(verdicts[~is_fake] == v)) for v in VERDICTS},
     "fake": {v: float(np.mean(verdicts[is_fake] == v)) for v in VERDICTS},
 }
+if args.by_folder:
+    folders = np.array([Path(path).parent.name for path in videos])
+    caught = verdicts == "manipulated"
+    results["by_folder"] = {}
+    for folder in np.unique(folders[is_fake]):
+        mine = is_fake & (folders == folder)
+        keep = (mine | ~is_fake)[scored]
+        results["by_folder"][str(folder)] = {
+            "videos": int(mine.sum()),
+            "auroc": roc_auc_score(fake[keep], probs[keep]),
+            "manipulated": float(caught[mine].mean()),
+        }
 out = Path(args.scores).with_suffix(".json")
 out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
 
@@ -60,4 +75,7 @@ print(f"AUROC {100 * results['auroc']:.1f} % (95 % range {100 * low:.1f} to {100
 print(f"calibration error {100 * results['calibration_error']:.1f} %")
 for label in ("real", "fake"):
     print(f"{label}:", ", ".join(f"{v} {100 * s:.1f} %" for v, s in results[label].items()))
+for folder, r in results.get("by_folder", {}).items():
+    caught_share = f"{100 * r['manipulated']:.1f} % called manipulated"
+    print(f"  {folder}: {r['videos']} videos, AUROC {100 * r['auroc']:.1f} %, {caught_share}")
 print(f"saved {out}")
