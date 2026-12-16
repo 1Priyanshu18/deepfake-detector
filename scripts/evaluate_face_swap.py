@@ -55,6 +55,8 @@ results = {
     "fake": {v: float(np.mean(verdicts[is_fake] == v)) for v in VERDICTS},
 }
 if args.by_folder:
+    # DF26 is 90 % fake and the calibration assumes half, so its error would mean nothing
+    del results["calibration_error"]
     folders = np.array([Path(path).parent.name for path in videos])
     caught = verdicts == "manipulated"
     results["by_folder"] = {}
@@ -72,7 +74,8 @@ out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="
 low, high = results["auroc_95"]
 print(f"{len(videos)} videos, {results['without_usable_face']} without a usable face")
 print(f"AUROC {100 * results['auroc']:.1f} % (95 % range {100 * low:.1f} to {100 * high:.1f})")
-print(f"calibration error {100 * results['calibration_error']:.1f} %")
+if not args.by_folder:
+    print(f"calibration error {100 * results['calibration_error']:.1f} %")
 for label in ("real", "fake"):
     print(f"{label}:", ", ".join(f"{v} {100 * s:.1f} %" for v, s in results[label].items()))
 for folder, r in results.get("by_folder", {}).items():

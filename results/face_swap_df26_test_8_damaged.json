@@ -1,0 +1,71 @@
+{
+  "videos": 2691,
+  "without_usable_face": 7,
+  "auroc": 0.3836846788793764,
+  "auroc_95": [
+    0.35499875101512274,
+    0.4114588396596659
+  ],
+  "real": {
+    "manipulated": 0.05166051660516605,
+    "unsure": 0.47601476014760147,
+    "nothing found": 0.47232472324723246
+  },
+  "fake": {
+    "manipulated": 0.02809917355371901,
+    "unsure": 0.30330578512396694,
+    "nothing found": 0.6685950413223141
+  },
+  "by_folder": {
+    "Grok_Imagine": {
+      "videos": 199,
+      "auroc": 0.31956076679694767,
+      "manipulated": 0.010050251256281407
+    },
+    "HunyuanVideo_1.5_14b_i2v": {
+      "videos": 271,
+      "auroc": 0.4484488178215116,
+      "manipulated": 0.02952029520295203
+    },
+    "HunyuanVideo_1.5_14b_t2v": {
+      "videos": 271,
+      "auroc": 0.6195884773662551,
+      "manipulated": 0.14022140221402213
+    },
+    "Kling_3.0": {
+      "videos": 198,
+      "auroc": 0.40592966704077815,
+      "manipulated": 0.015151515151515152
+    },
+    "LTX_2.3_distilled_i2v": {
+      "videos": 271,
+      "auroc": 0.5002142067440575,
+      "manipulated": 0.02214022140221402
+    },
+    "LTX_2.3_distilled_t2v": {
+      "videos": 271,
+      "auroc": 0.3201097393689986,
+      "manipulated": 0.0
+    },
+    "Veo_3.1": {
+      "videos": 200,
+      "auroc": 0.1385648148148148,
+      "manipulated": 0.0
+    },
+    "Wan_2.2_14b_i2v": {
+      "videos": 271,
+      "auroc": 0.3301097393689986,
+      "manipulated": 0.007380073800738007
+    },
+    "Wan_2.2_14b_t2v": {
+      "videos": 271,
+      "auroc": 0.28014213475468086,
+      "manipulated": 0.007380073800738007
+    },
+    "Wan_2.6": {
+      "videos": 197,
+      "auroc": 0.40701259635269793,
+      "manipulated": 0.03553299492385787
+    }
+  }
+}
