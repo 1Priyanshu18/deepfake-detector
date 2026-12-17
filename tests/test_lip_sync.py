@@ -50,10 +50,14 @@ def test_short_clip_gives_nothing(tmp_path, detector):
     assert lip_sync.prepare_talking(path, detector, model_path=None) == []
 
 
-def test_every_whole_window_gets_a_score():
+def test_movement_changes_the_score_but_place_does_not():
     model = lip_sync.LipSyncNet().eval()
-    mouths = np.zeros((48, 96, 96, 3), dtype=np.uint8)
-    points = np.zeros((48, lip_sync.POINTS, 2), dtype=np.float16)
-    scores = lip_sync.score_windows(model, mouths, points)
-    assert scores.shape == (9,)
+    mouths = np.zeros((40, 96, 96, 3), dtype=np.uint8)
+    moving = np.random.default_rng(0).normal(0, 0.01, (40, lip_sync.POINTS, 2))
+    scores = lip_sync.score_windows(model, mouths, moving)
+    assert scores.shape == (3, 2)
     assert ((scores > 0) & (scores < 1)).all()
+    elsewhere = lip_sync.score_windows(model, mouths, moving + 0.5)
+    assert np.allclose(scores, elsewhere, atol=1e-5)
+    still = lip_sync.score_windows(model, mouths, np.zeros_like(moving))
+    assert np.abs(scores[:, 1] - still[:, 1]).min() > 1e-3

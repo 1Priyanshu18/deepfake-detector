@@ -17,7 +17,13 @@ from sklearn.metrics import roc_auc_score
 from torch.utils.data import DataLoader, Dataset
 
 from deepfake_detector.data import read_manifest
-from deepfake_detector.lip_sync import WINDOW, LipSyncNet, mouth_tensor, score_windows
+from deepfake_detector.lip_sync import (
+    MOUTH_FRAMES,
+    WINDOW,
+    LipSyncNet,
+    mouth_tensor,
+    score_windows,
+)
 from deepfake_detector.utils import load_config, set_seed
 
 KINDS = ("clean", "damaged")
@@ -50,20 +56,31 @@ def load_clips(split):
     return clips
 
 
-def read_frames(arrays, kind, start=0, count=None):
+def read_mouths(arrays, kind, frames=None):
     sizes = arrays[f"{kind}_sizes"]
     ends = np.cumsum(sizes)
-    stop = len(sizes) if count is None else start + count
     jpegs = arrays[f"{kind}_mouths"]
-    crops = [cv2.imdecode(jpegs[ends[i] - sizes[i] : ends[i]], 1) for i in range(start, stop)]
-    return np.stack(crops), arrays[f"{kind}_points"][start:stop]
+    frames = range(len(sizes)) if frames is None else frames
+    return np.stack([cv2.imdecode(jpegs[ends[i] - sizes[i] : ends[i]], 1) for i in frames])
+
+
+def change_movement(points, rng):
+    """Make all movement up to twice as large or small, so a calm head alone is a weaker clue."""
+    middle = points.mean(0)
+    return middle + (points - middle) * 2 ** rng.uniform(-1, 1)
 
 
 def change_look(mouths, rng):
-    """Blur, brightness and contrast, the same for the whole window, so they are no clue."""
-    if rng.random() < 0.5:
-        sigma = rng.uniform(0.3, 2)
-        mouths = np.stack([cv2.GaussianBlur(m, (0, 0), sigma) for m in mouths])
+    """Blur or sharpen, brightness and contrast, the same for the whole window, so they are no clue.
+
+    Most tools in TRAIN leave the mouth softer than real, but newer ones leave it sharper.
+    """
+    mouths = mouths.astype(np.float32)
+    look = rng.choice(["as it is", "blurred", "sharpened"])
+    if look != "as it is":
+        sigma = rng.uniform(0.3, 2.5) if look == "blurred" else 1
+        soft = np.stack([cv2.GaussianBlur(m, (0, 0), sigma) for m in mouths])
+        mouths = soft if look == "blurred" else mouths + rng.uniform(0.5, 2.5) * (mouths - soft)
     contrast, brightness = rng.uniform(0.8, 1.2), rng.uniform(-25, 25)
     return np.clip(mouths * contrast + brightness, 0, 255).astype(np.uint8)
 
@@ -80,9 +97,10 @@ class Windows(Dataset):
         rng = np.random.default_rng(torch.randint(2**31, (1,)).item())
         kind = rng.choice([k for k in KINDS if f"{k}_sizes" in clip["arrays"]])
         start = rng.integers(len(clip["arrays"][f"{kind}_sizes"]) - WINDOW + 1)
-        mouths, points = read_frames(clip["arrays"], kind, start, WINDOW)
-        mouths = mouth_tensor(change_look(mouths, rng))
-        return mouths, torch.from_numpy(points).float(), int(clip["label"] == "fake")
+        mouths = read_mouths(clip["arrays"], kind, start + MOUTH_FRAMES)
+        points = clip["arrays"][f"{kind}_points"][start : start + WINDOW].astype(np.float32)
+        points = torch.from_numpy(change_movement(points, rng)).float()
+        return mouth_tensor(change_look(mouths, rng)), points, int(clip["label"] == "fake")
 
 
 def score_val(model, clips):
@@ -90,7 +108,8 @@ def score_val(model, clips):
     for clip in clips:
         for kind in KINDS:
             if f"{kind}_sizes" in clip["arrays"]:
-                scores = score_windows(model, *read_frames(clip["arrays"], kind))
+                points = clip["arrays"][f"{kind}_points"]
+                scores = score_windows(model, read_mouths(clip["arrays"], kind), points)
                 clip[kind] = float(scores.mean())
 
 
@@ -122,11 +141,8 @@ for epoch in range(1, config["epochs"] + 1):
     losses = []
     for mouths, points, labels in loader:
         labels = labels.to(device)
-        logits, mouth, motion = model(mouths.to(device), points.to(device))
-        distance = model.mismatch(mouth, motion)
-        # real: lips and head close together; fake: at least 1 apart
-        match = torch.where(labels == 0, distance**2, (1 - distance).clamp(min=0) ** 2).mean()
-        loss = torch.nn.functional.cross_entropy(logits, labels) + config["match_weight"] * match
+        verdicts = model(mouths.to(device), points.to(device))
+        loss = sum(torch.nn.functional.cross_entropy(v, labels) for v in verdicts)
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()

@@ -24,7 +24,9 @@ FACE = 128  # px; every face is brought to this size, so the size of the video i
 REGION = 256
 MOUTH = 96
 POINTS = 478
-WINDOW = 5  # frames the model sees at once
+WINDOW = 25  # frames the model sees at once
+MOUTH_FRAMES = np.arange(2, WINDOW, 5)  # the mouth is looked at in these frames of a window
+TYPICAL_STEP = 0.005  # how far a point moves between frames, in face widths
 LIPS = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]
 
 
@@ -142,9 +144,10 @@ def prepare_talking(path, detector, model_path, right_half=False):
 
 
 class LipSyncNet(nn.Module):
-    """LipDA's video model (MIT): a ResNet-18 reads the mouth, an LSTM follows the face points.
+    """A ResNet-18 judges how the mouth looks and an LSTM judges how lips and head move.
 
-    Only the first point layer differs, as it takes MediaPipe's points.
+    The two streams are LipDA's (MIT), but each gives its own verdict. With one shared verdict the
+    model learned to look at the mouth only.
     """
 
     def __init__(self, pretrained=False):
@@ -152,23 +155,17 @@ class LipSyncNet(nn.Module):
         weights = ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
         self.mouth = resnet18(weights=weights)
         self.mouth.fc = nn.Sequential(nn.Linear(512, 256), nn.ReLU(), nn.Linear(256, 128))
+        self.mouth_verdict = nn.Sequential(nn.ReLU(), nn.Dropout(0.3), nn.Linear(128, 2))
         self.points = nn.Sequential(nn.Linear(POINTS * 2, 128), nn.ReLU(), nn.Linear(128, 128))
-        self.motion = nn.LSTM(128, 256, num_layers=2, batch_first=True, bidirectional=True)
-        self.head = nn.Sequential(nn.Linear(1152, 576), nn.ReLU(), nn.Linear(576, 2))
-        # used only in training, to pull lips and head together for real clips
-        self.mouth_match = nn.Sequential(nn.Linear(640, 128), nn.ReLU(), nn.Linear(128, 128))
-        self.motion_match = nn.Sequential(nn.Linear(512, 128), nn.ReLU(), nn.Linear(128, 128))
+        self.motion = nn.LSTM(128, 128, num_layers=2, batch_first=True, bidirectional=True)
+        self.motion_verdict = nn.Sequential(nn.Dropout(0.3), nn.Linear(256, 2))
 
     def forward(self, mouths, points):
-        mouth = self.mouth(mouths.flatten(0, 1)).view(len(mouths), -1)
-        motion = self.motion(self.points(points.flatten(2)))[0][:, -1]
-        return self.head(torch.cat([mouth, motion], 1)), mouth, motion
-
-    def mismatch(self, mouth, motion):
-        """Distance between what the lips and the head say, from 0 to 2."""
-        mouth = nn.functional.normalize(self.mouth_match(mouth), dim=1)
-        motion = nn.functional.normalize(self.motion_match(motion), dim=1)
-        return (mouth - motion).norm(dim=1)
+        mouth = self.mouth(mouths.flatten(0, 1)).unflatten(0, mouths.shape[:2]).mean(1)
+        # steps between frames, not places: places say who it is and are 20 times larger
+        steps = points.diff(dim=1) / TYPICAL_STEP
+        motion = self.motion(self.points(steps.flatten(2)))[0].mean(1)
+        return self.mouth_verdict(mouth), self.motion_verdict(motion)
 
 
 def mouth_tensor(mouths):
@@ -181,10 +178,10 @@ def mouth_tensor(mouths):
 
 @torch.inference_mode()
 def score_windows(model, mouths, points):
-    """Fake probability of each 5-frame window; their mean is the clip's score."""
+    """Fake probabilities of three windows, as (mouth, movement); the clip's score is their mean."""
     device = next(model.parameters()).device
-    count = len(mouths) // WINDOW
-    images = mouth_tensor(mouths[: count * WINDOW]).unflatten(0, (count, WINDOW))
-    places = torch.from_numpy(points[: count * WINDOW]).float().unflatten(0, (count, WINDOW))
-    logits = model(images.to(device), places.to(device))[0]
-    return logits.softmax(1)[:, 1].cpu().numpy()
+    starts = np.linspace(0, len(mouths) - WINDOW, 3).astype(int)
+    images = torch.stack([mouth_tensor(mouths[start + MOUTH_FRAMES]) for start in starts])
+    places = np.stack([points[start : start + WINDOW] for start in starts])
+    verdicts = model(images.to(device), torch.from_numpy(places).float().to(device))
+    return torch.stack([v.softmax(1)[:, 1] for v in verdicts], 1).cpu().numpy()
