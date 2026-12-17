@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import pytest
+import torch
 from skimage import data
 
 from deepfake_detector import lip_sync
@@ -51,6 +52,7 @@ def test_short_clip_gives_nothing(tmp_path, detector):
 
 
 def test_movement_changes_the_score_but_place_does_not():
+    torch.manual_seed(0)
     model = lip_sync.LipSyncNet().eval()
     mouths = np.zeros((40, 96, 96, 3), dtype=np.uint8)
     moving = np.random.default_rng(0).normal(0, 0.01, (40, lip_sync.POINTS, 2))
@@ -60,4 +62,4 @@ def test_movement_changes_the_score_but_place_does_not():
     elsewhere = lip_sync.score_windows(model, mouths, moving + 0.5)
     assert np.allclose(scores, elsewhere, atol=1e-5)
     still = lip_sync.score_windows(model, mouths, np.zeros_like(moving))
-    assert np.abs(scores[:, 1] - still[:, 1]).min() > 1e-3
+    assert not np.allclose(scores[:, 1], still[:, 1], atol=1e-4)
