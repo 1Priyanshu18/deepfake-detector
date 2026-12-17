@@ -1,0 +1,20 @@
+seed: 0
+manifest: manifests/lipsync.csv
+repo: AnsonShe/LipSync-A
+revision: 5bb08c0e41c5bea9d86c29a8ac7deac631cd5d01
+scenes: data/lipsync/scenes.npz  # from scripts/find_lipsync_scenes.py
+same_scene: 0.86  # clips whose middle frames are more alike than this stay in one split
+
+# LipDA's authors also keep these four out of training
+test_tools: [Sonic, KDTalker, OmniSync, InfiniteTalk]
+# never trained on either, so VAL shows how the model does on tools it has not seen
+val_only_tools: [LatentSync, V-Express]
+leave_out:
+  - DaGAN  # this and the next four copy head and lips from another real video, which is E1's job
+  - LIA
+  - TPSM
+  - X2Face
+  - face_vid
+  - WavSV  # has no real clips
+  - SkyReels  # 12 frames a second, too few to compare with the others
+val_share: 0.25

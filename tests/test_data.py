@@ -56,6 +56,30 @@ def test_image_or_prompt_from_an_earlier_split_is_skipped():
     assert [r["path"] for r in rows] == ["f/t1", "f/t2", "f/new", "f/new fake"]
 
 
+def test_lipsync_clips_that_share_a_source_stay_together():
+    def clip(path, tool, *made_from):
+        label = "fake" if "fake" in path else "real"
+        return {"path": path, "label": label, "tool": tool, "made_from": list(made_from)}
+
+    clips = [
+        clip("real1", "Old", "r1"),
+        clip("fake1", "Old", "r1", "voice"),
+        clip("fake2", "Newest", "photo", "voice"),
+    ]
+    for i in range(40):
+        clips += [clip(f"real_{i}", "Old", f"a{i}"), clip(f"fake_{i}", "Old", f"a{i}")]
+        clips.append(clip(f"unseen_fake_{i}", "ValOnly", f"a{i}"))
+    rows = data.build_lipsync(clips, ["Newest"], ["ValOnly"], 0.25, seed=0)
+    data.check_manifest(rows)
+    # real1 shares fake1's clip, and fake1 shares the voice of a TEST fake
+    assert {r["path"] for r in rows if r["split"] == "TEST"} == {"real1", "fake2"}
+    assert Counter((r["split"], r["source"]) for r in rows if r["split"] != "TEST") == {
+        ("TRAIN", "Old"): 60,
+        ("VAL", "Old"): 20,
+        ("VAL", "ValOnly"): 10,
+    }
+
+
 def test_leak_is_caught():
     rows = [
         {"path": "a.mp4", "label": "real", "group": "a.mp4", "split": "VAL"},

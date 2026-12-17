@@ -1,6 +1,10 @@
 import csv
 import hashlib
 import random
+from pathlib import PurePosixPath
+
+from huggingface_hub import HfApi
+from huggingface_hub.hf_api import RepoFile
 
 COLUMNS = ["path", "label", "group", "split"]
 
@@ -70,6 +74,79 @@ def build_openfake(labels_by_split, per_label, seed):
                     }
                 )
         used_groups |= {info["group"] for info in usable}
+    return rows
+
+
+def list_lipsync(repo, revision, leave_out):
+    """LipSync-A's clips, each with the content ids of the files it was made from, its own first."""
+    files = {}  # tool -> folder -> clip name -> (path, content id)
+    for file in HfApi().list_repo_tree(
+        repo, repo_type="dataset", revision=revision, recursive=True
+    ):
+        path = PurePosixPath(file.path)
+        if isinstance(file, RepoFile) and len(path.parts) == 3 and path.parts[0] not in leave_out:
+            folder = files.setdefault(path.parts[0], {}).setdefault(path.parts[1], {})
+            folder[path.stem] = (file.path, file.blob_id)
+
+    clips = []
+    seen_reals = set()
+    for tool, folders in sorted(files.items()):
+        for _, (path, content) in sorted(folders["0_real"].items()):
+            if content not in seen_reals:  # tools share real clips, and each is kept once
+                seen_reals.add(content)
+                clips.append({"path": path, "label": "real", "tool": tool, "made_from": [content]})
+        for name, (path, content) in sorted(folders["1_fake"].items()):
+            sources = [folders.get(f, {}).get(name) for f in ("0_real", "2_identity", "3_audio")]
+            made_from = [content] + [source[1] for source in sources if source]
+            clips.append({"path": path, "label": "fake", "tool": tool, "made_from": made_from})
+    return clips
+
+
+def link_clips(clips):
+    """Group of each clip: clips that share any source file, directly or through others."""
+    leader = {}
+
+    def find(item):
+        leader.setdefault(item, item)
+        while leader[item] != item:
+            item = leader[item]
+        return item
+
+    for clip in clips:
+        roots = sorted(find(item) for item in clip["made_from"])
+        for root in roots:
+            leader[root] = roots[0]
+    return [find(clip["made_from"][0]) for clip in clips]
+
+
+def build_lipsync(clips, test_tools, val_only_tools, val_share, seed):
+    """TEST gets every group that touches a held-out tool, then VAL a random share of the rest.
+
+    Fakes from a held-out tool appear only in its own split; other fakes never enter TEST.
+    """
+    rng = random.Random(seed)
+    groups = link_clips(clips)
+    test_groups = {g for c, g in zip(clips, groups, strict=True) if c["tool"] in test_tools}
+    others = sorted(set(groups) - test_groups)
+    val_groups = set(rng.sample(others, round(len(others) * val_share)))
+
+    rows = []
+    for clip, group in zip(clips, groups, strict=True):
+        split = "TEST" if group in test_groups else "VAL" if group in val_groups else "TRAIN"
+        if clip["label"] == "fake":
+            if split == "TEST" and clip["tool"] not in test_tools:
+                continue
+            if split == "TRAIN" and clip["tool"] in val_only_tools:
+                continue
+        rows.append(
+            {
+                "path": clip["path"],
+                "label": clip["label"],
+                "group": group[:16],
+                "split": split,
+                "source": clip["tool"],
+            }
+        )
     return rows
 
 
