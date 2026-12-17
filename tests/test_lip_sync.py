@@ -48,3 +48,12 @@ def test_short_clip_gives_nothing(tmp_path, detector):
     path = tmp_path / "short.mp4"
     write_video(path, [astronaut()] * 30, fps=25)
     assert lip_sync.prepare_talking(path, detector, model_path=None) == []
+
+
+def test_every_whole_window_gets_a_score():
+    model = lip_sync.LipSyncNet().eval()
+    mouths = np.zeros((48, 96, 96, 3), dtype=np.uint8)
+    points = np.zeros((48, lip_sync.POINTS, 2), dtype=np.float16)
+    scores = lip_sync.score_windows(model, mouths, points)
+    assert scores.shape == (9,)
+    assert ((scores > 0) & (scores < 1)).all()

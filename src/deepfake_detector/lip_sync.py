@@ -6,7 +6,10 @@ from pathlib import Path
 import cv2
 import mediapipe as mp
 import numpy as np
+import torch
 from mediapipe.tasks.python import BaseOptions, vision
+from torch import nn
+from torchvision.models import ResNet18_Weights, resnet18
 
 from deepfake_detector.media import Face, count_frames, find_faces, read_frames, track_people
 
@@ -21,6 +24,7 @@ FACE = 128  # px; every face is brought to this size, so the size of the video i
 REGION = 256
 MOUTH = 96
 POINTS = 478
+WINDOW = 5  # frames the model sees at once
 LIPS = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]
 
 
@@ -135,3 +139,52 @@ def prepare_talking(path, detector, model_path, right_half=False):
         if talking:
             people.append(talking)
     return people
+
+
+class LipSyncNet(nn.Module):
+    """LipDA's video model (MIT): a ResNet-18 reads the mouth, an LSTM follows the face points.
+
+    Only the first point layer differs, as it takes MediaPipe's points.
+    """
+
+    def __init__(self, pretrained=False):
+        super().__init__()
+        weights = ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
+        self.mouth = resnet18(weights=weights)
+        self.mouth.fc = nn.Sequential(nn.Linear(512, 256), nn.ReLU(), nn.Linear(256, 128))
+        self.points = nn.Sequential(nn.Linear(POINTS * 2, 128), nn.ReLU(), nn.Linear(128, 128))
+        self.motion = nn.LSTM(128, 256, num_layers=2, batch_first=True, bidirectional=True)
+        self.head = nn.Sequential(nn.Linear(1152, 576), nn.ReLU(), nn.Linear(576, 2))
+        # used only in training, to pull lips and head together for real clips
+        self.mouth_match = nn.Sequential(nn.Linear(640, 128), nn.ReLU(), nn.Linear(128, 128))
+        self.motion_match = nn.Sequential(nn.Linear(512, 128), nn.ReLU(), nn.Linear(128, 128))
+
+    def forward(self, mouths, points):
+        mouth = self.mouth(mouths.flatten(0, 1)).view(len(mouths), -1)
+        motion = self.motion(self.points(points.flatten(2)))[0][:, -1]
+        return self.head(torch.cat([mouth, motion], 1)), mouth, motion
+
+    def mismatch(self, mouth, motion):
+        """Distance between what the lips and the head say, from 0 to 2."""
+        mouth = nn.functional.normalize(self.mouth_match(mouth), dim=1)
+        motion = nn.functional.normalize(self.motion_match(motion), dim=1)
+        return (mouth - motion).norm(dim=1)
+
+
+def mouth_tensor(mouths):
+    """BGR uint8 crops as the normalized RGB that ResNet-18 was trained on."""
+    images = torch.from_numpy(mouths[..., ::-1].copy()).movedim(-1, -3).float() / 255
+    mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
+    std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
+    return (images - mean) / std
+
+
+@torch.inference_mode()
+def score_windows(model, mouths, points):
+    """Fake probability of each 5-frame window; their mean is the clip's score."""
+    device = next(model.parameters()).device
+    count = len(mouths) // WINDOW
+    images = mouth_tensor(mouths[: count * WINDOW]).unflatten(0, (count, WINDOW))
+    places = torch.from_numpy(points[: count * WINDOW]).float().unflatten(0, (count, WINDOW))
+    logits = model(images.to(device), places.to(device))[0]
+    return logits.softmax(1)[:, 1].cpu().numpy()

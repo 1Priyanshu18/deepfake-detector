@@ -1,0 +1,7 @@
+seed: 0
+epochs: 20
+batch_size: 32
+windows_per_clip: 4  # random 5-frame windows from each clip in each epoch
+lr: 0.0001
+weight_decay: 0.00001
+match_weight: 1.0  # how much the lips-and-head distance counts next to the real/fake loss
