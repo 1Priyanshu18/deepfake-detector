@@ -2,14 +2,13 @@ import subprocess
 
 import cv2
 
-# shorter side to 480, never enlarged; H.264 needs even sizes
-SIDE = "trunc(min(480,min(iw,ih))/2)*2"
-SCALE = f"scale='if(lt(iw,ih),{SIDE},-2)':'if(lt(iw,ih),-2,{SIDE})'"
 
-
-def damage_video(source, target, crf=30):
+def damage_video(source, target, crf=30, side=480):
     """Save a copy like one sent over WhatsApp: shrunk to 480p and compressed hard."""
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(source), "-vf", SCALE]
+    # sets the shorter side, never enlarged; H.264 needs even sizes
+    short = f"trunc(min({side},min(iw,ih))/2)*2"
+    scale = f"scale='if(lt(iw,ih),{short},-2)':'if(lt(iw,ih),-2,{short})'"
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(source), "-vf", scale]
     cmd += ["-c:v", "libx264", "-crf", str(crf), "-preset", "veryfast", "-pix_fmt", "yuv420p"]
     cmd += ["-c:a", "copy", str(target)]
     subprocess.run(cmd, check=True)

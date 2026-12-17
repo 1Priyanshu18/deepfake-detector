@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "huggingface-hub>=2.7.0",
+    "mediapipe>=1.4.0",
     "numpy>=2.5.5",
     "opencv-python-headless>=5.1.0.95",
     "pyyaml>=6.0.4",
@@ -30,6 +31,10 @@ dev = [
     "torch>=2.10",
     "torchvision>=0.25",
 ]
+
+[tool.uv]
+# mediapipe asks for this one, which overwrites the headless OpenCV we use
+override-dependencies = ["opencv-contrib-python; sys_platform == 'never'"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
