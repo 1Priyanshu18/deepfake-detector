@@ -1,0 +1,22 @@
+seed: 0
+manifest: manifests/ai_video.csv
+repo: AIGVDBench/AIGVDBench
+revision: bf48acaa4920990af3dd2a511ea88e63354df305
+splits: data/aigvdbench_split  # the dataset's Split/*.jsonl, fetched on the first run
+
+# open-source generators for training; VAL and TEST use the same ones on other videos
+train_generators:
+  - OpenSource/T2V/Open-Sora.zip
+  - OpenSource/T2V/Cogvideox1.5.zip
+  - OpenSource/T2V/HunyuanVideo.zip
+  - OpenSource/T2V/LTX.zip
+  - OpenSource/T2V/Pyramid-Flow.zip
+real: Real/Real.zip
+# each video gives its real clip and one fake, the generators taking turns
+videos: {TRAIN: 4000, VAL: 1000, TEST: 1000}
+closed_per_tool: 200  # TEST_CLOSED: fakes of every closed-source zip, judged against TEST's reals
+
+# YouTube-UGC: amateur uploads, CC BY 4.0, a stand-in for the owner's phone clips
+ugc_bucket: ugc-dataset
+ugc_categories: [Vlog, VerticalVideo, HowTo]
+ugc_resolutions: [360P, 480P, 720P]

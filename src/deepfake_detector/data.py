@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import random
+import re
 from pathlib import PurePosixPath
 
 from huggingface_hub import HfApi
@@ -147,6 +148,52 @@ def build_lipsync(clips, test_tools, val_only_tools, val_share, seed):
                 "source": clip["tool"],
             }
         )
+    return rows
+
+
+def youtube_video(clip):
+    """AIGVDBench names clips <youtube id>_<scene>_<start>to<end>.mp4; a few have other names."""
+    match = re.match(r"(.+)_\d+_\d+to\d+\.mp4$", clip)
+    return match.group(1) if match else clip.removesuffix(".mp4")
+
+
+def build_ai_video(split_of, generators, closed, ugc, videos, closed_per_tool, seed):
+    """Real clip plus one fake per video for TRAIN / VAL / TEST, then TEST_CLOSED and TEST_UGC.
+
+    `split_of` is the dataset's own split by clip. Videos with clips in more than one split are
+    dropped. `generators` and `closed` map a zip to the clip names inside it.
+    """
+    rng = random.Random(seed)
+    splits_of_video = {}
+    for clip, split in split_of.items():
+        splits_of_video.setdefault(youtube_video(clip), set()).add(split)
+    rows = []
+    for split, count in videos.items():
+        clips = sorted(
+            c
+            for c, s in split_of.items()
+            if s == split and len(splits_of_video[youtube_video(c)]) == 1
+        )
+        for i, clip in enumerate(rng.sample(clips, count)):
+            group = youtube_video(clip)
+            fake_zip = list(generators)[i % len(generators)]
+            assert clip in generators[fake_zip], f"{clip} is missing from {fake_zip}"
+            for path, label, source in [
+                (f"Real/Real.zip/videos/{clip}", "real", "real"),
+                (f"{fake_zip}/videos/{clip}", "fake", fake_zip),
+            ]:
+                rows.append(
+                    {"path": path, "label": label, "group": group, "split": split, "source": source}
+                )
+    for tool, members in closed.items():
+        for member in rng.sample(sorted(members), closed_per_tool):
+            # closed-source clips are numbered by prompt, the same numbers in every zip
+            number = member.rsplit("/", 1)[-1].removesuffix(".mp4")
+            row = {"path": f"{tool}/{member}", "label": "fake", "group": f"closed_{number}"}
+            rows.append(row | {"split": "TEST_CLOSED", "source": tool})
+    for path in sorted(ugc):
+        row = {"path": f"ugc/{path}", "label": "real", "group": f"ugc_{path}"}
+        rows.append(row | {"split": "TEST_UGC", "source": "YouTube-UGC"})
     return rows
 
 

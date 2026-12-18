@@ -108,3 +108,27 @@ def test_short_run_keeps_whole_pairs_from_across_the_list():
     picked = data.spread_groups(rows, 4)
     assert [r["group"] for r in picked] == [0, 0, 25, 25, 50, 50, 75, 75]
     assert data.spread_groups(rows, 500) == rows
+
+
+def test_ai_video_keeps_each_youtube_video_in_one_split():
+    split_of = {
+        "a_0_0to10.mp4": "TRAIN",
+        "a_1_10to20.mp4": "TEST",  # same YouTube video as the TRAIN clip: both are dropped
+        "b_0_0to10.mp4": "TRAIN",
+        "c_0_0to10.mp4": "TRAIN",
+        "d_0_0to10.mp4": "TEST",
+        "magictime_1.mp4": "TEST",
+    }
+    generators = {"T2V/X.zip": set(split_of), "T2V/Y.zip": set(split_of)}
+    closed = {"ClosedSource/sora.zip": {"0001.mp4", "0002.mp4"}}
+    rows = data.build_ai_video(
+        split_of, generators, closed, ["Vlog/360P/v.mkv"], {"TRAIN": 2, "TEST": 2}, 1, seed=0
+    )
+    data.check_manifest(rows)
+    assert not any(r["group"] == "a" for r in rows)
+    pairs = Counter((r["split"], r["group"], r["label"]) for r in rows if r["split"] != "TEST_UGC")
+    assert set(pairs.values()) == {1}
+    assert {r["source"] for r in rows if r["label"] == "fake" and r["split"] == "TRAIN"} == set(
+        generators
+    )
+    assert Counter(r["split"] for r in rows)["TEST_CLOSED"] == 1
