@@ -1,0 +1,65 @@
+{
+  "probe": {
+    "alpha": 1.0,
+    "auroc": {
+      "clean": 0.985023,
+      "damaged": 0.99534
+    },
+    "all": {
+      "0.1": {
+        "clean": 0.9846630000000001,
+        "damaged": 0.995268
+      },
+      "1": {
+        "clean": 0.985023,
+        "damaged": 0.99534
+      },
+      "10": {
+        "clean": 0.984443,
+        "damaged": 0.995329
+      },
+      "100": {
+        "clean": 0.980395,
+        "damaged": 0.994951
+      },
+      "1000": {
+        "clean": 0.970824,
+        "damaged": 0.9922900000000001
+      }
+    }
+  },
+  "lora": {
+    "best_epoch": 2,
+    "auroc": {
+      "clean": 0.9979,
+      "damaged": 1.0
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 0.1125,
+        "clean": 99.68,
+        "damaged": 100.0
+      },
+      {
+        "epoch": 2,
+        "loss": 0.0341,
+        "clean": 99.79,
+        "damaged": 100.0
+      },
+      {
+        "epoch": 3,
+        "loss": 0.0166,
+        "clean": 99.66,
+        "damaged": 99.98
+      },
+      {
+        "epoch": 4,
+        "loss": 0.0117,
+        "clean": 99.75,
+        "damaged": 100.0
+      }
+    ]
+  },
+  "winner": "lora"
+}
