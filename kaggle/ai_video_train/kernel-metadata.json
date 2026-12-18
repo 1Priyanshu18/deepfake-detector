@@ -1,0 +1,16 @@
+{
+  "id": "priyanshub1801/deepfake-ai-video-training",
+  "title": "deepfake-ai-video-training",
+  "code_file": "train_models.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "priyanshub1801/deepfake-ai-video-frames"
+  ]
+}

@@ -6,22 +6,17 @@ downloaded whole. Run again with the same --out to continue after a stopped sess
 
 import argparse
 import random
-import shutil
 import subprocess
 import tempfile
-import threading
 import time
-import urllib.request
-import zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
 import numpy as np
-from huggingface_hub import HfFileSystem
 
-from deepfake_detector.ai_video import cut_frame_crops
+from deepfake_detector.ai_video import cut_frame_crops, fetch_clip
 from deepfake_detector.damage import damage_video
 from deepfake_detector.data import read_manifest
 from deepfake_detector.media import MediaError
@@ -43,25 +38,6 @@ if args.per_source:
         if taken[row["source"]] <= args.per_source:
             picked.append(row)
     rows = picked
-fs = HfFileSystem()
-opened = threading.local()
-
-
-def fetch_clip(path, folder):
-    """Copy one clip to `folder`; each thread keeps the zips it has opened."""
-    target = Path(folder) / Path(path).name
-    if path.startswith("ugc/"):
-        url = f"https://storage.googleapis.com/{config['ugc_bucket']}/{path.removeprefix('ugc/')}"
-        with urllib.request.urlopen(url, timeout=120) as response, open(target, "wb") as f:
-            shutil.copyfileobj(response, f)
-        return target
-    zip_name, member = path.split(".zip/")
-    zips = opened.__dict__.setdefault("zips", {})
-    if zip_name not in zips:
-        remote = f"datasets/{config['repo']}@{config['revision']}/AIGVDBench/{zip_name}.zip"
-        zips[zip_name] = zipfile.ZipFile(fs.open(remote, block_size=2**20))
-    target.write_bytes(zips[zip_name].read(member))
-    return target
 
 
 def pick_damage(row):
@@ -81,7 +57,7 @@ def prepare_clip(row):
         return "done before"
     with tempfile.TemporaryDirectory() as folder:
         try:
-            clean = fetch_clip(row["path"], folder)
+            clean = fetch_clip(row["path"], folder, config)
             damaged = Path(folder) / "damaged.mp4"
             damage_video(clean, damaged, **pick_damage(row))
             crops = {

@@ -1,12 +1,37 @@
+import shutil
+import threading
+import urllib.request
+import zipfile
+from pathlib import Path
+
 import cv2
 import numpy as np
 import timm
+from huggingface_hub import HfFileSystem
 from torch import nn
 
 from deepfake_detector.ai_image import BACKBONE, PE_NORM, SIZE, enlarge_small, run_model
 from deepfake_detector.media import count_frames, even_indices, read_frames
 
 FRAMES = 8
+open_zips = threading.local()
+
+
+def fetch_clip(path, folder, config):
+    """Copy one manifest clip to `folder`; each thread keeps the AIGVDBench zips it has opened."""
+    target = Path(folder) / Path(path).name
+    if path.startswith("ugc/"):
+        url = f"https://storage.googleapis.com/{config['ugc_bucket']}/{path.removeprefix('ugc/')}"
+        with urllib.request.urlopen(url, timeout=120) as response, open(target, "wb") as f:
+            shutil.copyfileobj(response, f)
+        return target
+    zip_name, member = path.split(".zip/")
+    zips = open_zips.__dict__.setdefault("zips", {})
+    if zip_name not in zips:
+        remote = f"datasets/{config['repo']}@{config['revision']}/AIGVDBench/{zip_name}.zip"
+        zips[zip_name] = zipfile.ZipFile(HfFileSystem().open(remote, block_size=2**20))
+    target.write_bytes(zips[zip_name].read(member))
+    return target
 
 
 def cut_frame_crops(path):
