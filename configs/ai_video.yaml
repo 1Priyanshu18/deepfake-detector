@@ -6,7 +6,7 @@ splits: data/aigvdbench_split  # the dataset's Split/*.jsonl, fetched on the fir
 
 # open-source generators for training; VAL and TEST use the same ones on other videos
 train_generators:
-  - OpenSource/T2V/Open-Sora.zip
+  - OpenSource/T2V/AccVideo.zip  # Open-Sora's clips are 192p, so their size alone would give them away
   - OpenSource/T2V/Cogvideox1.5.zip
   - OpenSource/T2V/HunyuanVideo.zip
   - OpenSource/T2V/LTX.zip
