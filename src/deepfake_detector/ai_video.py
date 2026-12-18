@@ -1,6 +1,9 @@
+import cv2
 import numpy as np
+import timm
+from torch import nn
 
-from deepfake_detector.ai_image import SIZE, enlarge_small
+from deepfake_detector.ai_image import BACKBONE, PE_NORM, SIZE, enlarge_small, run_model
 from deepfake_detector.media import count_frames, even_indices, read_frames
 
 FRAMES = 8
@@ -16,3 +19,60 @@ def cut_frame_crops(path):
         top, left = (frame.shape[0] - SIZE) // 2, (frame.shape[1] - SIZE) // 2
         crops.append(frame[top : top + SIZE, left : left + SIZE])
     return np.stack(crops)
+
+
+def read_crops(arrays, copy):
+    """Decode the crops saved by prepare_ai_video for the clean or damaged copy."""
+    ends = np.cumsum(arrays[f"{copy}_sizes"])
+    jpegs = arrays[f"{copy}_crops"]
+    return np.stack(
+        [
+            cv2.imdecode(jpegs[end - size : end], 1)
+            for end, size in zip(ends, arrays[f"{copy}_sizes"], strict=True)
+        ]
+    )
+
+
+class LoRALinear(nn.Module):
+    """A frozen layer plus a small trainable change: up(down(x)), which starts at zero."""
+
+    def __init__(self, base, rank):
+        super().__init__()
+        self.base = base
+        self.down = nn.Linear(base.in_features, rank, bias=False)
+        self.up = nn.Linear(rank, base.out_features, bias=False)
+        nn.init.zeros_(self.up.weight)
+
+    def forward(self, x):
+        return self.base(x) + self.up(self.down(x))
+
+
+class AIVideoNet(nn.Module):
+    """PE-Core-L with LoRA in every attention layer and one output for "AI-made"."""
+
+    def __init__(self, rank=16, pretrained=True):
+        super().__init__()
+        self.backbone = timm.create_model(BACKBONE, pretrained=pretrained, num_classes=0)
+        self.backbone.requires_grad_(False)
+        for block in self.backbone.blocks:
+            block.attn.qkv = LoRALinear(block.attn.qkv, rank)
+            block.attn.proj = LoRALinear(block.attn.proj, rank)
+        self.head = nn.Linear(self.backbone.num_features, 1)
+
+    def forward(self, images):
+        return self.head(self.backbone(images))[:, 0]
+
+    def trained_part(self):
+        """Only the LoRA and the head: a few MB instead of the whole backbone."""
+        return {
+            k: v
+            for k, v in self.state_dict().items()
+            if ".down." in k or ".up." in k or k.startswith("head.")
+        }
+
+
+def score_clips(model, clips, batch_size=32):
+    """Mean logit of each clip's crops; `clips` is a list of (8, 336, 336, 3) BGR arrays."""
+    crops = np.concatenate(clips)
+    logits = run_model(model, crops, PE_NORM, batch_size)
+    return logits.reshape(len(clips), -1).mean(axis=1)

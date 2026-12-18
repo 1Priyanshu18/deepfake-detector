@@ -1,0 +1,13 @@
+{
+  "id": "priyanshub1801/deepfake-ai-video-frames",
+  "title": "deepfake-ai-video-frames",
+  "code_file": "prepare_frames.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

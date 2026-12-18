@@ -1,0 +1,8 @@
+seed: 0
+rank: 16  # LoRA size in each attention layer
+epochs: 4
+batch_size: 16
+frames_per_clip: 2  # random frames of each TRAIN clip in each epoch, from its damaged copy
+lr: 0.0001  # LoRA
+head_lr: 0.001
+weight_decay: 0.01
