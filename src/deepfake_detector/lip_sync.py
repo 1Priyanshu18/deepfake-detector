@@ -168,6 +168,15 @@ class LipSyncNet(nn.Module):
         return self.mouth_verdict(mouth), self.motion_verdict(motion)
 
 
+def read_mouths(arrays, kind, frames=None):
+    """Decode mouth crops saved by prepare_lipsync, all of them or only `frames`."""
+    sizes = arrays[f"{kind}_sizes"]
+    ends = np.cumsum(sizes)
+    jpegs = arrays[f"{kind}_mouths"]
+    frames = range(len(sizes)) if frames is None else frames
+    return np.stack([cv2.imdecode(jpegs[ends[i] - sizes[i] : ends[i]], 1) for i in frames])
+
+
 def mouth_tensor(mouths):
     """BGR uint8 crops as the normalized RGB that ResNet-18 was trained on."""
     images = torch.from_numpy(mouths[..., ::-1].copy()).movedim(-1, -3).float() / 255
@@ -185,3 +194,8 @@ def score_windows(model, mouths, points):
     places = np.stack([points[start : start + WINDOW] for start in starts])
     verdicts = model(images.to(device), torch.from_numpy(places).float().to(device))
     return torch.stack([v.softmax(1)[:, 1] for v in verdicts], 1).cpu().numpy()
+
+
+def clip_score(scores):
+    """The higher of the mouth's and the movement's mean, so either one can raise the alarm."""
+    return float(scores.mean(0).max())

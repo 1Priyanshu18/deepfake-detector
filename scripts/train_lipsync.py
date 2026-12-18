@@ -22,6 +22,7 @@ from deepfake_detector.lip_sync import (
     WINDOW,
     LipSyncNet,
     mouth_tensor,
+    read_mouths,
     score_windows,
 )
 from deepfake_detector.utils import load_config, set_seed
@@ -54,14 +55,6 @@ def load_clips(split):
             with np.load(path) as arrays:
                 clips.append(row | {"arrays": dict(arrays)})
     return clips
-
-
-def read_mouths(arrays, kind, frames=None):
-    sizes = arrays[f"{kind}_sizes"]
-    ends = np.cumsum(sizes)
-    jpegs = arrays[f"{kind}_mouths"]
-    frames = range(len(sizes)) if frames is None else frames
-    return np.stack([cv2.imdecode(jpegs[ends[i] - sizes[i] : ends[i]], 1) for i in frames])
 
 
 def change_movement(points, rng):
