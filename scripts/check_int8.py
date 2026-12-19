@@ -23,7 +23,7 @@ from huggingface_hub import HfFileSystem
 
 from deepfake_detector.ai_image import score_probe
 from deepfake_detector.ai_video import fetch_clip
-from deepfake_detector.app import (
+from deepfake_detector.analysis import (
     Models,
     score_ai_image,
     score_ai_video,
