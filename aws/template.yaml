@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Deepfake detector - upload bucket, jobs table, API and analyzer
+
+# The analyzer image is built by Docker first (see analyzer.Dockerfile), because it needs the
+# Hugging Face token as a build secret, which sam build cannot pass. sam deploy pushes it to ECR.
+
+Resources:
+  Uploads:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      # the analyzer deletes each file when it is done; this catches the ones it never got to
+      LifecycleConfiguration:
+        Rules:
+          - Id: delete-after-a-day
+            Status: Enabled
+            ExpirationInDays: 1
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [POST]
+            AllowedOrigins: ["*"]
+            AllowedHeaders: ["*"]
+
+  Jobs:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: job
+          AttributeType: S
+      KeySchema:
+        - AttributeName: job
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
+  Analyzer:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageUri: deepfake-analyzer:latest
+      # loading the models peaks at about 5.3 GB; 10 GB also brings 6 CPUs
+      MemorySize: 10240
+      Timeout: 300
+      Environment:
+        Variables:
+          JOBS_TABLE: !Ref Jobs
+          UPLOADS_BUCKET: !Ref Uploads
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Jobs
+        - S3CrudPolicy:
+            BucketName: !Ref Uploads
+      # a check that fails would fail again, and each try costs 10 GB of Lambda time
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+
+  Api:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      CodeUri: ../src
+      Handler: deepfake_detector.api.handle_request
+      MemorySize: 256
+      Timeout: 10
+      Environment:
+        Variables:
+          JOBS_TABLE: !Ref Jobs
+          UPLOADS_BUCKET: !Ref Uploads
+          ANALYZER: !Ref Analyzer
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Jobs
+        - S3CrudPolicy:
+            BucketName: !Ref Uploads
+        - LambdaInvokePolicy:
+            FunctionName: !Ref Analyzer
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins: ["*"]
+          AllowMethods: [GET, POST]
+          AllowHeaders: [content-type]
+
+Outputs:
+  ApiUrl:
+    Value: !GetAtt ApiUrl.FunctionUrl
+  UploadsBucket:
+    Value: !Ref Uploads
+  JobsTable:
+    Value: !Ref Jobs
