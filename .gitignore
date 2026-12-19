@@ -34,7 +34,6 @@ wandb/
 # Secrets
 kaggle.json
 .env
-.aws-sam/
 
 # OS / editor
 Thumbs.db

@@ -1,4 +1,4 @@
-"""Everything between an uploaded file and its verdict; used by the web app and by Lambda."""
+"""Everything between an uploaded file and its verdict."""
 
 import json
 import logging
