@@ -8,6 +8,7 @@ from safetensors.torch import load_file
 from torch import nn
 
 HF_REPO = "yermandy/TwinD"
+HF_REVISION = "e9557c68533b6ec2388973e7f5eba456536892bb"
 BACKBONE = "vit_pe_core_large_patch14_336"
 IMG_SIZE = 224  # TwinD runs PE-Core-L at 224, not the backbone's native 336
 MIN_FACE = 32  # px; about the smallest size checked on VAL
@@ -29,7 +30,8 @@ class TwinD(nn.Module):
 
 def load_twind(device="cpu"):
     model = TwinD()
-    model.load_state_dict(load_file(hf_hub_download(HF_REPO, "TwinD.safetensors")))
+    path = hf_hub_download(HF_REPO, "TwinD.safetensors", revision=HF_REVISION)
+    model.load_state_dict(load_file(path))
     return model.to(device).eval()
 
 

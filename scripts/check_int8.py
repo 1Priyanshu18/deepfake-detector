@@ -162,7 +162,7 @@ def check_ai_video(folder):
 def check_ai_image(folder):
     openfake = load_config("configs/openfake.yaml")
     val = np.load("data/openfake_val.npz")
-    probe = dict(np.load(config["ai_image_probe"]))
+    probe = full.probe
     index = {path: i for i, path in enumerate(val["path"])}
     label = {r["path"]: r["label"] for r in read_manifest("manifests/openfake.csv")}
     part = openfake["splits"]["VAL"]["files"][0]

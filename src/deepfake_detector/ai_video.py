@@ -11,7 +11,7 @@ import torch
 from huggingface_hub import HfFileSystem
 from torch import nn
 
-from deepfake_detector.ai_image import BACKBONE, PE_NORM, SIZE, enlarge_small, run_model
+from deepfake_detector.ai_image import BACKBONE, PE_NORM, PINNED, SIZE, enlarge_small, run_model
 from deepfake_detector.media import count_frames, even_indices, read_frames
 
 FRAMES = 8
@@ -93,7 +93,9 @@ class AIVideoNet(nn.Module):
 
     def __init__(self, rank=16, pretrained=True):
         super().__init__()
-        self.backbone = timm.create_model(BACKBONE, pretrained=pretrained, num_classes=0)
+        self.backbone = timm.create_model(
+            BACKBONE, pretrained=pretrained, num_classes=0, pretrained_cfg_overlay=PINNED
+        )
         self.backbone.requires_grad_(False)
         for block in self.backbone.blocks:
             block.attn.qkv = LoRALinear(block.attn.qkv, rank)

@@ -6,6 +6,8 @@ from huggingface_hub import hf_hub_download
 from torch.nn import functional as F
 
 BACKBONE = "vit_pe_core_large_patch14_336.fb"
+# timm reads a revision after "@", so every run gets the same backbone weights
+PINNED = {"hf_hub_id": f"timm/{BACKBONE}@e63206c8e3a0e9b699e40f31080eebd78fd2258e"}
 DDA_REPO = "Junwei-Xi/Dual-Data-Alignment"
 DDA_REVISION = "4390d9023899196b437480bb6a441915ef5d816c"
 SIZE = 336
@@ -53,7 +55,10 @@ def cut_varied_crop(image, rng):
 
 def load_backbone(device="cpu"):
     """The original PE-Core-L; num_classes=0 keeps its 1,024 numbers per image."""
-    return timm.create_model(BACKBONE, pretrained=True, num_classes=0).to(device).eval()
+    model = timm.create_model(
+        BACKBONE, pretrained=True, num_classes=0, pretrained_cfg_overlay=PINNED
+    )
+    return model.to(device).eval()
 
 
 def convert_dda(state):

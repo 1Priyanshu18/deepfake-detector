@@ -11,8 +11,9 @@ from pathlib import Path
 
 import gradio as gr
 import numpy as np
-import torch
 from fastapi import FastAPI, HTTPException, UploadFile
+from huggingface_hub import hf_hub_download
+from safetensors.torch import load_file
 
 from deepfake_detector.ai_image import cut_crops, describe_crops, load_backbone, score_probe
 from deepfake_detector.ai_video import (
@@ -21,7 +22,7 @@ from deepfake_detector.ai_video import (
     score_clips,
     store_like_training,
 )
-from deepfake_detector.face_swap import load_twind, score_people
+from deepfake_detector.face_swap import HF_REPO, HF_REVISION, load_twind, score_people
 from deepfake_detector.media import MAX_BYTES, MediaError, prepare
 from deepfake_detector.scrfd import SCRFD
 from deepfake_detector.utils import load_config
@@ -33,18 +34,22 @@ log = logging.getLogger("uvicorn.error")
 
 class Models:
     def __init__(self, config):
+        def fetch(name):
+            return hf_hub_download(config["hub_repo"], name, revision=config["hub_revision"])
+
         self.config = config
-        self.faces = SCRFD(device="cpu")
+        scrfd = hf_hub_download(HF_REPO, "scrfd_10g.pth", revision=HF_REVISION)
+        self.faces = SCRFD(scrfd, device="cpu")
         self.twind = load_twind()
         self.backbone = load_backbone()
-        self.probe = dict(np.load(config["ai_image_probe"]))
+        self.probe = {k: v.numpy() for k, v in load_file(fetch(config["ai_image_probe"])).items()}
         self.video_net = AIVideoNet().eval()
-        lora = torch.load(config["ai_video_lora"], map_location="cpu")
+        lora = load_file(fetch(config["ai_video_lora"]))
         self.video_net.load_state_dict(lora, strict=False)  # the backbone comes from timm
         self.video_net.fold_lora()
         self.calibration = {}
-        for name, path in config["calibration"].items():
-            with open(path, encoding="utf-8") as f:
+        for name, file in config["calibration"].items():
+            with open(fetch(file), encoding="utf-8") as f:
                 self.calibration[name] = json.load(f)
 
 

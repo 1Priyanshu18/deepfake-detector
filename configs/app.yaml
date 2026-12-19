@@ -1,9 +1,12 @@
-# What the app loads. E1's TEST numbers were measured on 8 face frames, E5's on 8 video frames.
-ai_image_probe: data/ai_image_probe.npz
-ai_video_lora: data/ai_video_lora/lora.pt
+# Everything the app loads, at a fixed version. E1's TEST numbers were measured on 8 face
+# frames, E5's on 8 video frames.
+hub_repo: 1Priyanshu18/deepfake-detector
+hub_revision: 098ffd7f2a0feaca4bbca8be6c72e0a3804cd652
+ai_image_probe: ai_image_probe.safetensors
+ai_video_lora: ai_video_lora.safetensors
 calibration:
-  face_swap: results/face_swap_calibration.json
-  ai_image: results/ai_image_calibration.json
-  ai_video: results/ai_video_calibration.json
+  face_swap: face_swap_calibration.json
+  ai_image: ai_image_calibration.json
+  ai_video: ai_video_calibration.json
 face_frames: 8
 video_frames: 8
