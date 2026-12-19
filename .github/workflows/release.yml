@@ -3,35 +3,41 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write  # lets the job sign in to AWS as the deploy role, with no stored keys
+  contents: read
 
 jobs:
-  space:
+  aws:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build the image
-        run: docker build -t deepfake-detector .
+      # the analyzer image is about 5 GB and the runner starts with roughly 14 GB free
+      - name: Make room on the disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
 
-      - name: Start it and check one image
+      - name: Build the analyzer image
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}  # TwinD and our weights are gated or private
-        run: |
-          docker run -d --name app -p 7860:7860 -e HF_TOKEN deepfake-detector
-          for i in $(seq 60); do curl -sf localhost:7860/health && break; sleep 10; done
-          ffmpeg -loglevel error -f lavfi -i testsrc=size=640x480 -frames:v 1 sample.png
-          curl -sf -F file=@sample.png localhost:7860/analyze | tee result.json
-          grep -q '"verdict"' result.json
+        run: docker build -f aws/analyzer.Dockerfile --secret id=hf_token,env=HF_TOKEN -t deepfake-analyzer .
 
-      - name: Show the app's log
-        if: failure()
-        run: docker logs app
-
-      - uses: astral-sh/setup-uv@v6
-
-      - name: Push to the Hugging Face Space
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Check the models load from the image with no network
         run: >
-          uv run --no-project --with huggingface-hub
-          python scripts/deploy_space.py --message "Deploy ${{ github.ref_name }}"
+          docker run --rm --network none --entrypoint python deepfake-analyzer
+          -c "from deepfake_detector.analysis import get_models; get_models()"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - name: Deploy
+        working-directory: aws
+        run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset
