@@ -27,11 +27,12 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-              # only release tags and manual runs on main, from this one repo
+              # only release tags and manual runs on main, from this one repo; GitHub names it
+              # by owner and repo IDs too, so a renamed or re-created repo cannot pass
               StringLike:
                 token.actions.githubusercontent.com:sub:
-                  - repo:1Priyanshu18/deepfake-detector:ref:refs/tags/v*
-                  - repo:1Priyanshu18/deepfake-detector:ref:refs/heads/main
+                  - repo:1Priyanshu18@225217210/deepfake-detector@1497366300:ref:refs/tags/v*
+                  - repo:1Priyanshu18@225217210/deepfake-detector@1497366300:ref:refs/heads/main
       # sam deploy touches CloudFormation, S3, ECR, Lambda, SQS and DynamoDB
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/PowerUserAccess
