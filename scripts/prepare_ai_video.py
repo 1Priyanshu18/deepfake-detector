@@ -1,7 +1,8 @@
 """Cut frame crops out of E5's clips, clean and damaged, for one split.
 
 AIGVDBench clips are read straight out of its zips on Hugging Face, so the zips are never
-downloaded whole. Run again with the same --out to continue after a stopped session.
+downloaded whole. With --root, the clips are read from a local folder instead (used for DF26).
+Run again with the same --out to continue after a stopped session.
 """
 
 import argparse
@@ -23,6 +24,8 @@ from deepfake_detector.media import MediaError
 from deepfake_detector.utils import load_config
 
 parser = argparse.ArgumentParser()
+parser.add_argument("--manifest", help="instead of the one in configs/ai_video.yaml")
+parser.add_argument("--root", help="folder that already holds the clips")
 parser.add_argument("--split", required=True)
 parser.add_argument("--per-source", type=int, help="only this many clips of each source, to try")
 parser.add_argument("--workers", type=int, default=8)
@@ -30,12 +33,13 @@ parser.add_argument("--out", required=True, help="folder for one .npz per clip")
 args = parser.parse_args()
 
 config = load_config("configs/ai_video.yaml")
-rows = [r for r in read_manifest(config["manifest"]) if r["split"] == args.split]
+manifest = args.manifest or config["manifest"]
+rows = [r for r in read_manifest(manifest) if r["split"] == args.split]
 if args.per_source:
     picked, taken = [], Counter()
     for row in rows:
-        taken[row["source"]] += 1
-        if taken[row["source"]] <= args.per_source:
+        taken[row.get("source", row["label"])] += 1
+        if taken[row.get("source", row["label"])] <= args.per_source:
             picked.append(row)
     rows = picked
 
@@ -57,7 +61,10 @@ def prepare_clip(row):
         return "done before"
     with tempfile.TemporaryDirectory() as folder:
         try:
-            clean = fetch_clip(row["path"], folder, config)
+            if args.root:
+                clean = Path(args.root) / row["path"]
+            else:
+                clean = fetch_clip(row["path"], folder, config)
             damaged = Path(folder) / "damaged.mp4"
             damage_video(clean, damaged, **pick_damage(row))
             crops = {
@@ -82,7 +89,8 @@ start = time.perf_counter()
 results = Counter()
 with ThreadPoolExecutor(args.workers) as pool:
     for i, (row, result) in enumerate(zip(rows, pool.map(prepare_clip, rows), strict=True), 1):
-        results[row["source"], result] += 1
+        # DF26 has no source column, so its clips are counted by label
+        results[row.get("source", row["label"]), result] += 1
         if i % 200 == 0 or i == len(rows):
             rate = (time.perf_counter() - start) / i
             print(f"{i}/{len(rows)} clips, {rate:.2f} s per clip", flush=True)
