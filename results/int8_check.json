@@ -1,0 +1,68 @@
+{
+  "e2": {
+    "clean": {
+      "files": 40,
+      "full_matches_saved": 1.0,
+      "int8_matches_saved": 0.8,
+      "int8_matches_full": 0.8,
+      "largest_gap_int8_full": 0.4933492755812414,
+      "median_gap_int8_full": 0.005927554298910174,
+      "seconds_full": 5.623127067502355,
+      "seconds_int8": 2.696781222503341
+    },
+    "damaged": {
+      "files": 40,
+      "full_matches_saved": 1.0,
+      "int8_matches_saved": 0.55,
+      "int8_matches_full": 0.55,
+      "largest_gap_int8_full": 0.942466010987879,
+      "median_gap_int8_full": 0.12453311355031459,
+      "seconds_full": 5.466852922494581,
+      "seconds_int8": 2.714717292509158
+    }
+  },
+  "e5": {
+    "clean": {
+      "files": 40,
+      "full_matches_saved": 1.0,
+      "int8_matches_saved": 0.875,
+      "int8_matches_full": 0.875,
+      "largest_gap_int8_full": 0.4426438865057875,
+      "median_gap_int8_full": 0.0006913055235936993,
+      "seconds_full": 9.423979067501204,
+      "seconds_int8": 4.834866252500797
+    },
+    "damaged": {
+      "files": 40,
+      "full_matches_saved": 1.0,
+      "int8_matches_saved": 1.0,
+      "int8_matches_full": 1.0,
+      "largest_gap_int8_full": 0.14872340977961973,
+      "median_gap_int8_full": 0.00034940721687194053,
+      "seconds_full": 8.821700160003093,
+      "seconds_int8": 3.8940985624998574
+    }
+  },
+  "e1": {
+    "clean": {
+      "files": 30,
+      "full_matches_saved": 0.9666666666666667,
+      "int8_matches_saved": 0.8666666666666667,
+      "int8_matches_full": 0.9,
+      "largest_gap_int8_full": 0.4345894597545579,
+      "median_gap_int8_full": 0.10551755087870421,
+      "seconds_full": 3.6865983466656567,
+      "seconds_int8": 1.7355693500023335
+    },
+    "damaged": {
+      "files": 30,
+      "full_matches_saved": 0.9,
+      "int8_matches_saved": 0.6666666666666666,
+      "int8_matches_full": 0.7,
+      "largest_gap_int8_full": 0.48300226849593125,
+      "median_gap_int8_full": 0.23657254023064034,
+      "seconds_full": 3.9975611799920445,
+      "seconds_int8": 1.9481148233365577
+    }
+  }
+}

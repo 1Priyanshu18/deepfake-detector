@@ -41,6 +41,7 @@ class Models:
         self.video_net = AIVideoNet().eval()
         lora = torch.load(config["ai_video_lora"], map_location="cpu")
         self.video_net.load_state_dict(lora, strict=False)  # the backbone comes from timm
+        self.video_net.fold_lora()
         self.calibration = {}
         for name, path in config["calibration"].items():
             with open(path, encoding="utf-8") as f:
@@ -56,6 +57,22 @@ def sigmoid(logit):
     return float(1 / (1 + np.exp(-logit)))
 
 
+def score_face_swap(models, media):
+    """E1's file score (None if no face is usable) and the frame scores of every person."""
+    min_frames = {"min_frames": 1} if media.kind == "image" else {}
+    return score_people(models.twind, media.people, **min_frames)
+
+
+def score_ai_image(models, media):
+    numbers = describe_crops(models.backbone, cut_crops(media.frames[0]))
+    return sigmoid(score_probe(models.probe, numbers[None])[0])
+
+
+def score_ai_video(models, media):
+    crops = store_like_training(cut_centre_crops(media.frames))
+    return sigmoid(score_clips(models.video_net, [crops])[0])
+
+
 def analyze(models, path):
     config, calibration = models.config, models.calibration
     seconds = {}
@@ -66,8 +83,7 @@ def analyze(models, path):
     checks, timeline = [], []
     if "e1" in media.detectors:
         start = time.perf_counter()
-        min_frames = {"min_frames": 1} if media.kind == "image" else {}
-        score, per_person = score_people(models.twind, media.people, **min_frames)
+        score, per_person = score_face_swap(models, media)
         checks.append(check("e1", calibration["face_swap"][media.kind], score))
         timeline = [
             {"person": p.id, "seconds": p.times, "scores": s.tolist()}
@@ -76,15 +92,11 @@ def analyze(models, path):
         seconds["e1"] = time.perf_counter() - start
     if "e2" in media.detectors:
         start = time.perf_counter()
-        numbers = describe_crops(models.backbone, cut_crops(media.frames[0]))
-        score = sigmoid(score_probe(models.probe, numbers[None])[0])
-        checks.append(check("e2", calibration["ai_image"], score))
+        checks.append(check("e2", calibration["ai_image"], score_ai_image(models, media)))
         seconds["e2"] = time.perf_counter() - start
     if "e5" in media.detectors:
         start = time.perf_counter()
-        crops = store_like_training(cut_centre_crops(media.frames))
-        score = sigmoid(score_clips(models.video_net, [crops])[0])
-        checks.append(check("e5", calibration["ai_video"], score))
+        checks.append(check("e5", calibration["ai_video"], score_ai_video(models, media)))
         seconds["e5"] = time.perf_counter() - start
 
     result = combine(checks, media.kind, media.width, media.height)

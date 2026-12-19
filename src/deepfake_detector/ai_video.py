@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import timm
+import torch
 from huggingface_hub import HfFileSystem
 from torch import nn
 
@@ -101,6 +102,16 @@ class AIVideoNet(nn.Module):
 
     def forward(self, images):
         return self.head(self.backbone(images))[:, 0]
+
+    @torch.no_grad()
+    def fold_lora(self):
+        """Add each LoRA change into its frozen layer: same outputs, two fewer steps per layer."""
+        for block in self.backbone.blocks:
+            for name in ("qkv", "proj"):
+                layer = getattr(block.attn, name)
+                layer.base.weight += layer.up.weight @ layer.down.weight
+                setattr(block.attn, name, layer.base)
+        return self
 
     def trained_part(self):
         """Only the LoRA and the head: a few MB instead of the whole backbone."""
