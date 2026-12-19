@@ -12,12 +12,13 @@ from botocore.exceptions import ClientError
 
 MAX_BYTES = 100 * 1024 * 1024
 KEEP_JOBS = 7 * 24 * 3600
-# the analyzer stops after 5 minutes, so a job still open after 15 has died
+# the analyzer stops after 5 minutes, so a job still running after 15 has died; a queued job
+# only waits for its turn
 GIVE_UP = 15 * 60
 
 # upload links must name the bucket's region; the global address redirects new buckets
 s3 = boto3.client("s3", config=Config(s3={"addressing_style": "virtual"}))
-lambda_client = boto3.client("lambda")
+sqs = boto3.client("sqs")
 jobs = boto3.resource("dynamodb").Table(os.environ["JOBS_TABLE"])
 
 
@@ -62,10 +63,8 @@ def start_check(key):
     job = uuid.uuid4().hex
     now = int(time.time())
     jobs.put_item(Item={"job": job, "status": "queued", "created": now, "expires": now + KEEP_JOBS})
-    lambda_client.invoke(
-        FunctionName=os.environ["ANALYZER"],
-        InvocationType="Event",
-        Payload=json.dumps({"job": job, "key": key}),
+    sqs.send_message(
+        QueueUrl=os.environ["CHECKS_QUEUE"], MessageBody=json.dumps({"job": job, "key": key})
     )
     return reply(202, {"job": job})
 
@@ -75,7 +74,7 @@ def get_job(job):
     if item is None:
         return reply(404, {"error": "Unknown job."})
     status = item["status"]
-    if status in ("queued", "running") and time.time() - int(item["created"]) > GIVE_UP:
+    if status == "running" and time.time() - int(item["started"]) > GIVE_UP:
         status = "failed"
     body = {"job": job, "status": status}
     if "result" in item:

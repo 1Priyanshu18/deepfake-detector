@@ -40,6 +40,21 @@ Resources:
         AttributeName: expires
         Enabled: true
 
+  # The account runs at most 10 Lambdas at once and AWS will not reserve any of them, so the
+  # queue is what keeps the analyzers to 2 at a time.
+  Checks:
+    Type: AWS::SQS::Queue
+    Properties:
+      # longer than the analyzer's 5 minutes, as AWS asks for a queue that feeds a Lambda
+      VisibilityTimeout: 1800
+      # a check that failed once would fail again, and each try costs 10 GB of Lambda time
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt FailedChecks.Arn
+        maxReceiveCount: 1
+
+  FailedChecks:
+    Type: AWS::SQS::Queue
+
   Analyzer:
     Type: AWS::Serverless::Function
     Properties:
@@ -57,9 +72,14 @@ Resources:
             TableName: !Ref Jobs
         - S3CrudPolicy:
             BucketName: !Ref Uploads
-      # a check that fails would fail again, and each try costs 10 GB of Lambda time
-      EventInvokeConfig:
-        MaximumRetryAttempts: 0
+      Events:
+        Check:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt Checks.Arn
+            BatchSize: 1
+            ScalingConfig:
+              MaximumConcurrency: 2
 
   Api:
     Type: AWS::Serverless::Function
@@ -73,14 +93,14 @@ Resources:
         Variables:
           JOBS_TABLE: !Ref Jobs
           UPLOADS_BUCKET: !Ref Uploads
-          ANALYZER: !Ref Analyzer
+          CHECKS_QUEUE: !Ref Checks
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref Jobs
         - S3CrudPolicy:
             BucketName: !Ref Uploads
-        - LambdaInvokePolicy:
-            FunctionName: !Ref Analyzer
+        - SQSSendMessagePolicy:
+            QueueName: !GetAtt Checks.QueueName
       FunctionUrlConfig:
         AuthType: NONE
         Cors:

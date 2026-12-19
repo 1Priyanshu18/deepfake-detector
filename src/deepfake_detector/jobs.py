@@ -20,29 +20,30 @@ jobs = boto3.resource("dynamodb").Table(os.environ["JOBS_TABLE"])
 def run_analysis(event, context):
     """Check one upload, save the verdict in the job and delete the file.
 
-    The event is {"job": job id, "key": S3 key}, sent by the API Lambda.
+    The event holds one queue message, {"job": job id, "key": S3 key}, sent by the API Lambda.
     """
+    check = json.loads(event["Records"][0]["body"])
     bucket = os.environ["UPLOADS_BUCKET"]
     jobs.update_item(
-        Key={"job": event["job"]},
-        UpdateExpression="SET #s = :s",
+        Key={"job": check["job"]},
+        UpdateExpression="SET #s = :s, started = :t",
         ExpressionAttributeNames={"#s": "status"},
-        ExpressionAttributeValues={":s": "running"},
+        ExpressionAttributeValues={":s": "running", ":t": int(time.time())},
     )
     start = time.perf_counter()
     models = get_models()  # only slow on a cold start
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "upload"
-        s3.download_file(bucket, event["key"], str(path))
+        s3.download_file(bucket, check["key"], str(path))
         try:
             update = {"status": "done", "result": json.dumps(analyze(models, path))}
         except MediaError as e:
             update = {"status": "rejected", "error": str(e)}
-    s3.delete_object(Bucket=bucket, Key=event["key"])
+    s3.delete_object(Bucket=bucket, Key=check["key"])
     update["seconds"] = str(round(time.perf_counter() - start, 1))
     names = {f"#{k}": k for k in update}
     jobs.update_item(
-        Key={"job": event["job"]},
+        Key={"job": check["job"]},
         UpdateExpression="SET " + ", ".join(f"#{k} = :{k}" for k in update),
         ExpressionAttributeNames=names,
         ExpressionAttributeValues={f":{k}": v for k, v in update.items()},
