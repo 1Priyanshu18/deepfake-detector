@@ -1,0 +1,160 @@
+"""The API and the web page in one app: `uv run uvicorn deepfake_detector.app:app`."""
+
+import json
+import logging
+import shutil
+import tempfile
+import time
+from contextlib import asynccontextmanager
+from functools import cache
+from pathlib import Path
+
+import gradio as gr
+import numpy as np
+import torch
+from fastapi import FastAPI, HTTPException, UploadFile
+
+from deepfake_detector.ai_image import cut_crops, describe_crops, load_backbone, score_probe
+from deepfake_detector.ai_video import (
+    AIVideoNet,
+    cut_centre_crops,
+    score_clips,
+    store_like_training,
+)
+from deepfake_detector.face_swap import load_twind, score_people
+from deepfake_detector.media import MAX_BYTES, MediaError, prepare
+from deepfake_detector.scrfd import SCRFD
+from deepfake_detector.utils import load_config
+from deepfake_detector.verdict import check, combine
+
+CONFIG = "configs/app.yaml"
+log = logging.getLogger("uvicorn.error")
+
+
+class Models:
+    def __init__(self, config):
+        self.config = config
+        self.faces = SCRFD(device="cpu")
+        self.twind = load_twind()
+        self.backbone = load_backbone()
+        self.probe = dict(np.load(config["ai_image_probe"]))
+        self.video_net = AIVideoNet().eval()
+        lora = torch.load(config["ai_video_lora"], map_location="cpu")
+        self.video_net.load_state_dict(lora, strict=False)  # the backbone comes from timm
+        self.calibration = {}
+        for name, path in config["calibration"].items():
+            with open(path, encoding="utf-8") as f:
+                self.calibration[name] = json.load(f)
+
+
+@cache
+def get_models():
+    return Models(load_config(CONFIG))
+
+
+def sigmoid(logit):
+    return float(1 / (1 + np.exp(-logit)))
+
+
+def analyze(models, path):
+    config, calibration = models.config, models.calibration
+    seconds = {}
+    start = time.perf_counter()
+    media = prepare(path, models.faces, config["face_frames"], config["video_frames"])
+    seconds["m0"] = time.perf_counter() - start
+
+    checks, timeline = [], []
+    if "e1" in media.detectors:
+        start = time.perf_counter()
+        min_frames = {"min_frames": 1} if media.kind == "image" else {}
+        score, per_person = score_people(models.twind, media.people, **min_frames)
+        checks.append(check("e1", calibration["face_swap"][media.kind], score))
+        timeline = [
+            {"person": p.id, "seconds": p.times, "scores": s.tolist()}
+            for p, s in zip(media.people, per_person, strict=True)
+        ]
+        seconds["e1"] = time.perf_counter() - start
+    if "e2" in media.detectors:
+        start = time.perf_counter()
+        numbers = describe_crops(models.backbone, cut_crops(media.frames[0]))
+        score = sigmoid(score_probe(models.probe, numbers[None])[0])
+        checks.append(check("e2", calibration["ai_image"], score))
+        seconds["e2"] = time.perf_counter() - start
+    if "e5" in media.detectors:
+        start = time.perf_counter()
+        crops = store_like_training(cut_centre_crops(media.frames))
+        score = sigmoid(score_clips(models.video_net, [crops])[0])
+        checks.append(check("e5", calibration["ai_video"], score))
+        seconds["e5"] = time.perf_counter() - start
+
+    result = combine(checks, media.kind, media.width, media.height)
+    result |= {"kind": media.kind, "checks": checks, "face_timeline": timeline}
+    # one line per check for monitoring; the file itself is never kept
+    record = {
+        "kind": media.kind,
+        "verdict": result["verdict"],
+        "seconds": {k: round(v, 2) for k, v in seconds.items()},
+        "checks": {c["detector"]: [c["verdict"], c["score"]] for c in checks},
+        "skipped": [] if "e1" in media.detectors else ["e1"],
+    }
+    log.info("check %s", json.dumps(record))
+    return result
+
+
+def describe(result):
+    lines = [f"## {result['verdict']}", result["reason"], *result["notes"]]
+    for c in result["checks"]:
+        prob = "no usable face" if c["probability"] is None else f"{100 * c['probability']:.0f} %"
+        lines.append(f"- **{c['name']}**: {c['verdict']} ({prob})")
+    if not any(c["detector"] == "e1" for c in result["checks"]):
+        lines.append("- **face swap**: skipped, no face found")
+    return "\n".join(lines)
+
+
+def check_upload(path):
+    if path is None:
+        return "Upload an image or a video.", None
+    try:
+        result = analyze(get_models(), Path(path))
+    except MediaError as e:
+        return f"Cannot check this file: {e}.", None
+    return describe(result), result
+
+
+@asynccontextmanager
+async def load_on_start(app):
+    get_models()
+    yield
+
+
+app = FastAPI(title="deepfake-detector", lifespan=load_on_start)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/analyze")
+def analyze_upload(file: UploadFile):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "upload"
+        with open(path, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+            if f.tell() > MAX_BYTES:
+                raise HTTPException(413, "the file is larger than 100 MB")
+        try:
+            return analyze(get_models(), path)
+        except MediaError as e:
+            raise HTTPException(400, str(e)) from e
+
+
+page = gr.Interface(
+    check_upload,
+    gr.File(label="Image or video (up to 100 MB and 60 seconds)", type="filepath"),
+    [gr.Markdown(), gr.JSON(label="Details")],
+    title="Deepfake detector",
+    description="Checks a photo or a short video for face swaps and AI-made content.",
+    flagging_mode="never",
+)
+app = gr.mount_gradio_app(app, page, path="/")

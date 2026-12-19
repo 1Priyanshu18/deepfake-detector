@@ -14,6 +14,7 @@ from deepfake_detector.ai_image import BACKBONE, PE_NORM, SIZE, enlarge_small, r
 from deepfake_detector.media import count_frames, even_indices, read_frames
 
 FRAMES = 8
+CROP_QUALITY = 95
 open_zips = threading.local()
 
 
@@ -34,16 +35,30 @@ def fetch_clip(path, folder, config):
     return target
 
 
-def cut_frame_crops(path):
-    """A centre crop at original size from each of 8 evenly spaced frames."""
-    total, _ = count_frames(path)
-    decoded = read_frames(path, even_indices(total, FRAMES))
+def cut_centre_crops(frames):
+    """A centre crop at original size from each frame."""
     crops = []
-    for frame in decoded.values():
+    for frame in frames:
         frame = enlarge_small(frame)
         top, left = (frame.shape[0] - SIZE) // 2, (frame.shape[1] - SIZE) // 2
         crops.append(frame[top : top + SIZE, left : left + SIZE])
     return np.stack(crops)
+
+
+def cut_frame_crops(path):
+    """A centre crop from each of 8 evenly spaced frames."""
+    total, _ = count_frames(path)
+    return cut_centre_crops(read_frames(path, even_indices(total, FRAMES)).values())
+
+
+def store_like_training(crops):
+    """E5 was trained and tested on crops saved as JPEG, so the app passes its crops through too."""
+    return np.stack(
+        [
+            cv2.imdecode(cv2.imencode(".jpg", c, [cv2.IMWRITE_JPEG_QUALITY, CROP_QUALITY])[1], 1)
+            for c in crops
+        ]
+    )
 
 
 def read_crops(arrays, copy):

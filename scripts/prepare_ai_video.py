@@ -17,7 +17,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from deepfake_detector.ai_video import cut_frame_crops, fetch_clip
+from deepfake_detector.ai_video import CROP_QUALITY, cut_frame_crops, fetch_clip
 from deepfake_detector.damage import damage_video
 from deepfake_detector.data import read_manifest
 from deepfake_detector.media import MediaError
@@ -77,7 +77,8 @@ def prepare_clip(row):
             return "ffmpeg could not read the video"
     arrays = {}
     for name, found in crops.items():
-        jpegs = [cv2.imencode(".jpg", c, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].ravel() for c in found]
+        quality = [cv2.IMWRITE_JPEG_QUALITY, CROP_QUALITY]
+        jpegs = [cv2.imencode(".jpg", c, quality)[1].ravel() for c in found]
         arrays[f"{name}_crops"] = np.concatenate(jpegs)
         arrays[f"{name}_sizes"] = np.array([len(j) for j in jpegs])
     target.parent.mkdir(parents=True, exist_ok=True)

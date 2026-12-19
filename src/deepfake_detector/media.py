@@ -212,7 +212,7 @@ def prepare(path, detector, face_frames=32, video_frames=8):
 
     people = collect_people([decoded[i] for i in face_ids], [i / fps for i in face_ids], detector)
     height, width = decoded[video_ids[0]].shape[:2]
-    detectors = (["e1", "e3"] if people else []) + ["e5"]
+    detectors = (["e1"] if people else []) + ["e5"]
     frames = [decoded[i] for i in video_ids]
     times = [i / fps for i in video_ids]
     return Prepared(path, kind, width, height, frames, times, people, detectors)

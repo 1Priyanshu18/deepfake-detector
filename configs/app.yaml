@@ -1,0 +1,9 @@
+# What the app loads. E1's TEST numbers were measured on 8 face frames, E5's on 8 video frames.
+ai_image_probe: data/ai_image_probe.npz
+ai_video_lora: data/ai_video_lora/lora.pt
+calibration:
+  face_swap: results/face_swap_calibration.json
+  ai_image: results/ai_image_calibration.json
+  ai_video: results/ai_video_calibration.json
+face_frames: 8
+video_frames: 8

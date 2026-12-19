@@ -94,7 +94,7 @@ def test_multi_person_video_keeps_each_person(tmp_path, detector):
     write_video(path, frames)
 
     prepared = media.prepare(path, detector)
-    assert prepared.detectors == ["e1", "e3", "e5"]
+    assert prepared.detectors == ["e1", "e5"]
     assert len(prepared.people) == 2
     for person in prepared.people:
         assert len(person.crops) == len(frames)
