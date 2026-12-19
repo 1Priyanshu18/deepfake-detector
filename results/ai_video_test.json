@@ -1,0 +1,422 @@
+{
+  "clips": {
+    "TEST": 2000,
+    "TEST_CLOSED": 2180,
+    "TEST_UGC": 136,
+    "DF26": 2691
+  },
+  "swap": {
+    "cadet": {
+      "crisp": {
+        "open": 0.95584,
+        "closed": 0.9688577981651376
+      },
+      "whatsapp": {
+        "open": 0.536594,
+        "closed": 0.5600660550458716
+      },
+      "ugc": {
+        "open": 0.4928970588235294,
+        "closed": 0.5036832164058284
+      },
+      "ugc_whatsapp": {
+        "open": 0.2399264705882353,
+        "closed": 0.23541891527253106
+      }
+    },
+    "e2": {
+      "crisp": {
+        "open": 0.807326,
+        "closed": 0.9482449541284403
+      },
+      "whatsapp": {
+        "open": 0.867972,
+        "closed": 0.9655330275229357
+      },
+      "ugc": {
+        "open": 0.8971838235294118,
+        "closed": 0.9739712628170534
+      },
+      "ugc_whatsapp": {
+        "open": 0.8545000000000001,
+        "closed": 0.962827172153265
+      }
+    },
+    "probe": {
+      "crisp": {
+        "open": 0.9843729999999999,
+        "closed": 0.9633995412844036
+      },
+      "whatsapp": {
+        "open": 0.994434,
+        "closed": 0.9825642201834862
+      },
+      "ugc": {
+        "open": 0.9688308823529411,
+        "closed": 0.9502158661629789
+      },
+      "ugc_whatsapp": {
+        "open": 0.9742426470588236,
+        "closed": 0.9503676470588236
+      }
+    },
+    "lora": {
+      "crisp": {
+        "open": 0.9973380000000001,
+        "closed": 0.9864972477064221
+      },
+      "whatsapp": {
+        "open": 0.999962,
+        "closed": 0.9996096330275229
+      },
+      "ugc": {
+        "open": 0.998235294117647,
+        "closed": 0.9880464112250404
+      },
+      "ugc_whatsapp": {
+        "open": 0.9984779411764706,
+        "closed": 0.988882892606584
+      }
+    }
+  },
+  "same_copy": {
+    "open": {
+      "cadet": {
+        "clean": {
+          "auroc": 0.95584,
+          "auroc_95": [
+            0.947612437237777,
+            0.963136050279517
+          ]
+        },
+        "damaged": {
+          "auroc": 0.837974,
+          "auroc_95": [
+            0.8223984371146833,
+            0.8522433261107499
+          ]
+        }
+      },
+      "e2": {
+        "clean": {
+          "auroc": 0.807326,
+          "auroc_95": [
+            0.7906518058851776,
+            0.822710925
+          ]
+        },
+        "damaged": {
+          "auroc": 0.7793150000000001,
+          "auroc_95": [
+            0.7621645976680295,
+            0.7948804789493856
+          ]
+        }
+      },
+      "probe": {
+        "clean": {
+          "auroc": 0.9843729999999999,
+          "auroc_95": [
+            0.9799271583552056,
+            0.9884810174649464
+          ]
+        },
+        "damaged": {
+          "auroc": 0.9922750000000001,
+          "auroc_95": [
+            0.989111053822358,
+            0.994850176941785
+          ]
+        }
+      },
+      "lora": {
+        "clean": {
+          "auroc": 0.9973380000000001,
+          "auroc_95": [
+            0.9958737290958796,
+            0.9985138040943847
+          ]
+        },
+        "damaged": {
+          "auroc": 0.9999769999999999,
+          "auroc_95": [
+            0.9999315384327686,
+            0.9999990060719174
+          ]
+        }
+      }
+    },
+    "closed": {
+      "cadet": {
+        "clean": {
+          "auroc": 0.9688577981651376,
+          "auroc_95": [
+            0.9626825287204567,
+            0.974238417680706
+          ]
+        },
+        "damaged": {
+          "auroc": 0.8409513761467889,
+          "auroc_95": [
+            0.8261603498843886,
+            0.8545191496054939
+          ]
+        }
+      },
+      "e2": {
+        "clean": {
+          "auroc": 0.9482449541284403,
+          "auroc_95": [
+            0.941146808675616,
+            0.9550896117400884
+          ]
+        },
+        "damaged": {
+          "auroc": 0.9014655963302752,
+          "auroc_95": [
+            0.8901959790442173,
+            0.9116702867817892
+          ]
+        }
+      },
+      "probe": {
+        "clean": {
+          "auroc": 0.9633995412844036,
+          "auroc_95": [
+            0.9579628325918027,
+            0.9689372989639123
+          ]
+        },
+        "damaged": {
+          "auroc": 0.9484981651376145,
+          "auroc_95": [
+            0.9414048937795434,
+            0.9553933739984727
+          ]
+        }
+      },
+      "lora": {
+        "clean": {
+          "auroc": 0.9864972477064221,
+          "auroc_95": [
+            0.9834008444439815,
+            0.9892707806623221
+          ]
+        },
+        "damaged": {
+          "auroc": 0.9910350917431192,
+          "auroc_95": [
+            0.9887379140483389,
+            0.9932426529477376
+          ]
+        }
+      }
+    },
+    "df26": {
+      "e2": {
+        "clean": {
+          "auroc": 0.7607575249306211,
+          "auroc_95": [
+            0.7454815186231639,
+            0.7772428472612236
+          ]
+        },
+        "damaged": {
+          "auroc": 0.6576911347625873,
+          "auroc_95": [
+            0.6386015225875029,
+            0.6768631991404659
+          ]
+        }
+      },
+      "probe": {
+        "clean": {
+          "auroc": 0.702981000884389,
+          "auroc_95": [
+            0.6795926752042778,
+            0.7259594364397041
+          ]
+        },
+        "damaged": {
+          "auroc": 0.6273138971059132,
+          "auroc_95": [
+            0.6063199085162668,
+            0.6509652503347694
+          ]
+        }
+      },
+      "lora": {
+        "clean": {
+          "auroc": 0.7383573236558811,
+          "auroc_95": [
+            0.7127118174115381,
+            0.7633922348772054
+          ]
+        },
+        "damaged": {
+          "auroc": 0.6211086883596109,
+          "auroc_95": [
+            0.5990917262887104,
+            0.6440697343926745
+          ]
+        }
+      }
+    }
+  },
+  "lora_verdicts": {
+    "TEST": {
+      "clean": {
+        "real": {
+          "manipulated": 0.02,
+          "unsure": 0.082,
+          "nothing found": 0.898
+        },
+        "fake": {
+          "manipulated": 0.977,
+          "unsure": 0.018,
+          "nothing found": 0.005
+        },
+        "manipulated_by_source": {
+          "OpenSource/T2V/AccVideo.zip": 0.97,
+          "OpenSource/T2V/Cogvideox1.5.zip": 0.985,
+          "OpenSource/T2V/HunyuanVideo.zip": 0.965,
+          "OpenSource/T2V/LTX.zip": 0.995,
+          "OpenSource/T2V/Pyramid-Flow.zip": 0.97
+        },
+        "calibration_error": 0.012753910752053156
+      },
+      "damaged": {
+        "real": {
+          "manipulated": 0.0,
+          "unsure": 0.0,
+          "nothing found": 1.0
+        },
+        "fake": {
+          "manipulated": 0.975,
+          "unsure": 0.019,
+          "nothing found": 0.006
+        },
+        "manipulated_by_source": {
+          "OpenSource/T2V/AccVideo.zip": 0.985,
+          "OpenSource/T2V/Cogvideox1.5.zip": 0.97,
+          "OpenSource/T2V/HunyuanVideo.zip": 0.98,
+          "OpenSource/T2V/LTX.zip": 1.0,
+          "OpenSource/T2V/Pyramid-Flow.zip": 0.94
+        },
+        "calibration_error": 0.012162907578402816
+      }
+    },
+    "TEST_CLOSED": {
+      "clean": {
+        "fake": {
+          "manipulated": 0.8876146788990825,
+          "unsure": 0.06926605504587156,
+          "nothing found": 0.043119266055045874
+        },
+        "manipulated_by_source": {
+          "ClosedSource/Gen2.zip": 1.0,
+          "ClosedSource/Gen3.zip": 0.9611111111111111,
+          "ClosedSource/Jimeng.zip": 1.0,
+          "ClosedSource/Luma.zip": 1.0,
+          "ClosedSource/Opensora.zip": 0.925,
+          "ClosedSource/Sora.zip": 0.52,
+          "ClosedSource/causvid_24fps.zip": 1.0,
+          "ClosedSource/kling.zip": 0.925,
+          "ClosedSource/pika.zip": 0.995,
+          "ClosedSource/vidu.zip": 0.585,
+          "ClosedSource/wan.zip": 0.86
+        }
+      },
+      "damaged": {
+        "fake": {
+          "manipulated": 0.5302752293577981,
+          "unsure": 0.20733944954128442,
+          "nothing found": 0.26238532110091745
+        },
+        "manipulated_by_source": {
+          "ClosedSource/Gen2.zip": 0.915,
+          "ClosedSource/Gen3.zip": 0.5888888888888889,
+          "ClosedSource/Jimeng.zip": 0.595,
+          "ClosedSource/Luma.zip": 0.605,
+          "ClosedSource/Opensora.zip": 0.4,
+          "ClosedSource/Sora.zip": 0.075,
+          "ClosedSource/causvid_24fps.zip": 0.975,
+          "ClosedSource/kling.zip": 0.365,
+          "ClosedSource/pika.zip": 0.87,
+          "ClosedSource/vidu.zip": 0.18,
+          "ClosedSource/wan.zip": 0.27
+        }
+      }
+    },
+    "TEST_UGC": {
+      "clean": {
+        "real": {
+          "manipulated": 0.007352941176470588,
+          "unsure": 0.058823529411764705,
+          "nothing found": 0.9338235294117647
+        },
+        "manipulated_by_source": {}
+      },
+      "damaged": {
+        "real": {
+          "manipulated": 0.007352941176470588,
+          "unsure": 0.0661764705882353,
+          "nothing found": 0.9264705882352942
+        },
+        "manipulated_by_source": {}
+      }
+    },
+    "DF26": {
+      "clean": {
+        "real": {
+          "manipulated": 0.08118081180811808,
+          "unsure": 0.07011070110701106,
+          "nothing found": 0.8487084870848709
+        },
+        "fake": {
+          "manipulated": 0.21570247933884298,
+          "unsure": 0.2115702479338843,
+          "nothing found": 0.5727272727272728
+        },
+        "manipulated_by_source": {
+          "Grok_Imagine": 0.23618090452261306,
+          "HunyuanVideo_1.5_14b_i2v": 0.04059040590405904,
+          "HunyuanVideo_1.5_14b_t2v": 0.2915129151291513,
+          "Kling_3.0": 0.29797979797979796,
+          "LTX_2.3_distilled_i2v": 0.15498154981549817,
+          "LTX_2.3_distilled_t2v": 0.17343173431734318,
+          "Veo_3.1": 0.27,
+          "Wan_2.2_14b_i2v": 0.08856088560885608,
+          "Wan_2.2_14b_t2v": 0.02952029520295203,
+          "Wan_2.6": 0.766497461928934
+        },
+        "calibration_error": 0.6373109536435405
+      },
+      "damaged": {
+        "real": {
+          "manipulated": 0.0,
+          "unsure": 0.02214022140221402,
+          "nothing found": 0.977859778597786
+        },
+        "fake": {
+          "manipulated": 0.009504132231404958,
+          "unsure": 0.03595041322314049,
+          "nothing found": 0.9545454545454546
+        },
+        "manipulated_by_source": {
+          "Grok_Imagine": 0.035175879396984924,
+          "HunyuanVideo_1.5_14b_i2v": 0.0,
+          "HunyuanVideo_1.5_14b_t2v": 0.02214022140221402,
+          "Kling_3.0": 0.005050505050505051,
+          "LTX_2.3_distilled_i2v": 0.0,
+          "LTX_2.3_distilled_t2v": 0.007380073800738007,
+          "Veo_3.1": 0.01,
+          "Wan_2.2_14b_i2v": 0.007380073800738007,
+          "Wan_2.2_14b_t2v": 0.0036900369003690036,
+          "Wan_2.6": 0.01015228426395939
+        },
+        "calibration_error": 0.87822751709819
+      }
+    }
+  }
+}

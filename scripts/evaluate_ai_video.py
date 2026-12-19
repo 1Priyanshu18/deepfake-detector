@@ -58,7 +58,7 @@ def load_set(name, numbers_file, rows, cadet_file=None):
 manifest = {r["path"]: r for r in read_manifest("manifests/ai_video.csv")}
 df26 = {}
 for r in read_manifest("data/df26.csv"):
-    df26[r["path"]] = r | {"source": r["path"].split("/")[1] if r["label"] == "fake" else "real"}
+    df26[r["path"]] = r | {"source": r["path"].split("/")[2] if r["label"] == "fake" else "real"}
 sets = {
     name: load_set(
         name, f"data/ai_video_{name.lower()}.npz", manifest, f"data/cadet_{name.lower()}.csv"
